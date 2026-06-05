@@ -4,12 +4,24 @@
     <view class="text-area">
       <text class="title">{{ title }}</text>
     </view>
+    <view>
+      <uni-calendar
+        :insert="true"
+        :lunar="true"
+        :start-date="'2019-3-2'"
+        :end-date="'2019-5-20'"
+        @change="change"
+      />
+    </view>
   </view>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-const title = ref('Hello')
+import { ref } from "vue";
+const title = ref("Hello");
+const change = (e: any) => {
+  console.log(e);
+};
 </script>
 
 <style>

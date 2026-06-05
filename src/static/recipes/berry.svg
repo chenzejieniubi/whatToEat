@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="berry porridge illustration">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f7e4d9"/>
+      <stop offset="100%" stop-color="#edd0bf"/>
+    </linearGradient>
+    <linearGradient id="porridge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f6efe3"/>
+      <stop offset="100%" stop-color="#d8c7ad"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <ellipse cx="400" cy="650" rx="220" ry="44" fill="#b07a56" opacity="0.2"/>
+  <path d="M210 360h380l-28 200a116 116 0 0 1-116 98h-92a116 116 0 0 1-116-98l-28-200Z" fill="#fffdf9"/>
+  <path d="M240 385h320l-18 160a98 98 0 0 1-98 84h-88a98 98 0 0 1-98-84l-18-160Z" fill="url(#porridge)"/>
+  <circle cx="306" cy="480" r="22" fill="#a65633"/>
+  <circle cx="356" cy="424" r="18" fill="#d08f3a"/>
+  <circle cx="420" cy="492" r="20" fill="#9b5a34"/>
+  <circle cx="484" cy="444" r="18" fill="#d08f3a"/>
+  <circle cx="520" cy="520" r="24" fill="#a65633"/>
+  <circle cx="444" cy="352" r="12" fill="#ffffff" opacity="0.6"/>
+  <path d="M318 172c18 25 20 49 0 74-22 27-16 54 7 76" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" opacity="0.82"/>
+  <path d="M398 144c18 25 20 49 0 74-22 27-16 54 7 76" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" opacity="0.82"/>
+  <path d="M478 172c18 25 20 49 0 74-22 27-16 54 7 76" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" opacity="0.82"/>
+</svg>

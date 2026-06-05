@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="dessert illustration">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f7e9ca"/>
+      <stop offset="100%" stop-color="#efcf97"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#f3f0ea" stop-opacity="0.45"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <ellipse cx="410" cy="648" rx="220" ry="44" fill="#a16d33" opacity="0.18"/>
+  <path d="M266 326h286l-30 250a120 120 0 0 1-120 108h-2a120 120 0 0 1-120-108l-14-250Z" fill="url(#glass)" stroke="#ffffff" stroke-opacity="0.55" stroke-width="8"/>
+  <path d="M286 350h250l-18 175a105 105 0 0 1-104 94h-6a105 105 0 0 1-104-94l-18-175Z" fill="#f2d4a6"/>
+  <circle cx="338" cy="464" r="16" fill="#d35e5e"/>
+  <circle cx="400" cy="492" r="16" fill="#d35e5e"/>
+  <circle cx="462" cy="450" r="16" fill="#d35e5e"/>
+  <circle cx="371" cy="540" r="18" fill="#b5682f"/>
+  <circle cx="437" cy="548" r="18" fill="#b5682f"/>
+  <path d="M302 410c17-14 36-22 58-22 26 0 48 9 69 26 24-16 47-24 70-24 28 0 53 9 75 28-8 52-64 90-141 90-81 0-137-30-141-78 0-6 4-13 10-20Z" fill="#fff7e8" opacity="0.72"/>
+</svg>

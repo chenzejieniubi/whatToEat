@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="rice illustration">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f1e1c0"/>
+      <stop offset="100%" stop-color="#d8c4a2"/>
+    </linearGradient>
+    <linearGradient id="pot" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4f6b75"/>
+      <stop offset="100%" stop-color="#273843"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <ellipse cx="400" cy="648" rx="235" ry="48" fill="#8f6f54" opacity="0.22"/>
+  <path d="M220 402h360l-28 194a118 118 0 0 1-117 100h-70a118 118 0 0 1-117-100l-28-194Z" fill="url(#pot)"/>
+  <path d="M244 392c0-90 68-154 156-154s156 64 156 154H244Z" fill="#ffffff"/>
+  <path d="M268 386c0-73 54-124 132-124s132 51 132 124H268Z" fill="#f6f1e7"/>
+  <circle cx="324" cy="338" r="20" fill="#f0e0bb"/>
+  <circle cx="390" cy="304" r="22" fill="#eed48d"/>
+  <circle cx="456" cy="344" r="20" fill="#f0e0bb"/>
+  <circle cx="350" cy="420" r="18" fill="#a45f34"/>
+  <circle cx="430" cy="430" r="18" fill="#a45f34"/>
+  <path d="M308 168c18 25 20 49 0 74-22 27-16 54 7 76" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" opacity="0.85"/>
+  <path d="M388 140c18 25 20 49 0 74-22 27-16 54 7 76" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" opacity="0.85"/>
+  <path d="M468 168c18 25 20 49 0 74-22 27-16 54 7 76" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" opacity="0.85"/>
+</svg>

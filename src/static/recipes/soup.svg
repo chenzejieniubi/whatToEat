@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="soup illustration">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f7e7da"/>
+      <stop offset="100%" stop-color="#e5c5b3"/>
+    </linearGradient>
+    <linearGradient id="bowl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f3efe9"/>
+      <stop offset="100%" stop-color="#d9d2c8"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <ellipse cx="400" cy="650" rx="220" ry="46" fill="#b88a70" opacity="0.35"/>
+  <path d="M160 560c20 108 106 160 240 160s220-52 240-160H160Z" fill="url(#bowl)"/>
+  <path d="M184 540c18-98 102-164 216-164s198 66 216 164H184Z" fill="#ffffff"/>
+  <path d="M214 534c14-74 80-123 186-123 105 0 170 49 186 123H214Z" fill="#6a8a4c"/>
+  <path d="M250 460c32 18 53 34 79 34s52-16 84-34c31 19 55 34 82 34 26 0 48-12 72-28-11 44-63 78-149 78-92 0-161-35-168-64z" fill="#d8b07a" opacity="0.55"/>
+  <circle cx="285" cy="470" r="26" fill="#8d5f3c"/>
+  <circle cx="350" cy="495" r="30" fill="#f3c24d"/>
+  <circle cx="430" cy="468" r="24" fill="#956447"/>
+  <circle cx="488" cy="505" r="26" fill="#f0c86c"/>
+  <path d="M310 180c18 25 20 49 0 74-22 27-16 54 7 76" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" opacity="0.85"/>
+  <path d="M390 150c18 25 20 49 0 74-22 27-16 54 7 76" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" opacity="0.85"/>
+  <path d="M470 180c18 25 20 49 0 74-22 27-16 54 7 76" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" opacity="0.85"/>
+</svg>
