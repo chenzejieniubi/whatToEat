@@ -24,30 +24,27 @@
 	</view>
 </template>
 
-<script setup>
-	import {
-		ref,
-		defineProps,
-		defineEmits
-	} from 'vue'
+<script setup lang="ts">
+	import { ref } from 'vue'
+
+	type DiceFace = {
+		x: number
+		y: number
+	}
 
 	// 定义组件属性
-	const props = defineProps({
-		// 食物列表（必传）
-		foodList: {
-			type: Array,
-			required: true,
-			default: () => []
-		},
-		// 动画时长（可选）
-		animationDuration: {
-			type: Number,
-			default: 3500
-		}
+	const props = withDefaults(defineProps<{
+		foodList: string[]
+		animationDuration?: number
+	}>(), {
+		animationDuration: 3500,
 	})
 
 	// 定义事件
-	const emit = defineEmits(['rollStart', 'rollEnd'])
+	const emit = defineEmits<{
+		(e: 'rollStart'): void
+		(e: 'rollEnd', result: { num: number; selectedFood: string }): void
+	}>()
 
 	// 响应式数据
 	const food = ref([...props.foodList])
@@ -65,7 +62,7 @@
 	})
 
 	// 点数角度映射 - 使用对象存储数值，方便计算
-	const diceFaces = {
+	const diceFaces: Record<number, DiceFace> = {
 		1: {
 			x: 0,
 			y: 0
@@ -97,7 +94,7 @@
 		if (isRolling.value) return;
 
 		// 打乱食物列表
-		food.value = [...props.foodList].sort((a, b) => Math.random() - 0.5)
+		food.value = [...props.foodList].sort(() => Math.random() - 0.5)
 
 		isRolling.value = true;
 

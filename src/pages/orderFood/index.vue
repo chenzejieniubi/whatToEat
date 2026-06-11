@@ -115,6 +115,7 @@
                 {{ tag }}
               </text>
               <text v-if="dish.category" class="dish-tag dish-tag-soft">{{ dish.category }}</text>
+              <text v-if="dish.sourceLabel" class="dish-tag dish-tag-source">{{ dish.sourceLabel }}</text>
             </view>
 
             <view class="dish-actions">
@@ -249,6 +250,9 @@ interface Dish {
   servings?: number
   ingredients?: string[]
   steps?: string[]
+  sourceType?: 'recommended' | 'mine'
+  sourceLabel?: string
+  sourceRecipeId?: string
 }
 
 interface CartItem {
@@ -415,7 +419,20 @@ const handleKidsMenu = () => {
   uni.showToast({ title: '儿童餐功能开发中', icon: 'none' })
 }
 
-const normalizeDish = (item: any, index: number): Dish => {
+const extractRecipeArray = (payload: unknown): any[] => {
+  if (Array.isArray(payload)) return payload
+  if (payload && typeof payload === 'object') {
+    const data = payload as { data?: any[]; recipes?: any[] }
+    return data.data || data.recipes || []
+  }
+  return []
+}
+
+const getDishDedupKey = (item: any) => {
+  return String(item.sourceRecipeId || item._id || item.id || item.title || item.name || '')
+}
+
+const normalizeDish = (item: any, index: number, sourceType: 'recommended' | 'mine'): Dish => {
   const name = String(item.name || item.title || `未命名菜品 ${index + 1}`).trim()
   const tags = Array.isArray(item.tags) ? item.tags : []
 
@@ -431,20 +448,47 @@ const normalizeDish = (item: any, index: number): Dish => {
     servings: item.servings,
     ingredients: Array.isArray(item.ingredients) ? item.ingredients : [],
     steps: Array.isArray(item.steps) ? item.steps : [],
+    sourceType,
+    sourceLabel: sourceType === 'mine' ? '我的食谱' : '推荐食谱',
+    sourceRecipeId: item.sourceRecipeId,
   }
 }
 
 const loadData = async () => {
   isLoading.value = true
   try {
-    const res = await getRecipes()
-    if (res.code === 0 && Array.isArray(res.data)) {
-      dishes.value = res.data.map(normalizeDish)
-      const catSet = new Set<string>()
-      dishes.value.forEach(d => {
-        if (d.category) catSet.add(d.category)
-      })
-      categories.value = Array.from(catSet)
+    const [recommendedResult, mineResult] = await Promise.allSettled([
+      getRecipes(),
+      getRecipes({ source: 'mine' }),
+    ])
+
+    const recommendedRecipes = recommendedResult.status === 'fulfilled' && recommendedResult.value.code === 0
+      ? extractRecipeArray(recommendedResult.value.data)
+      : []
+    const mineRecipes = mineResult.status === 'fulfilled' && mineResult.value.code === 0
+      ? extractRecipeArray(mineResult.value.data)
+      : []
+
+    const dishMap = new Map<string, Dish>()
+    recommendedRecipes.forEach((item, index) => {
+      const dish = normalizeDish(item, index, 'recommended')
+      dishMap.set(getDishDedupKey(item) || dish._id, dish)
+    })
+    mineRecipes.forEach((item, index) => {
+      const dish = normalizeDish(item, index, 'mine')
+      dishMap.set(getDishDedupKey(item) || dish._id, dish)
+    })
+
+    dishes.value = Array.from(dishMap.values())
+
+    const catSet = new Set<string>()
+    dishes.value.forEach(d => {
+      if (d.category) catSet.add(d.category)
+    })
+    categories.value = Array.from(catSet)
+
+    if (dishes.value.length === 0 && recommendedResult.status === 'rejected' && mineResult.status === 'rejected') {
+      uni.showToast({ title: '鍔犺浇鑿滃搧澶辫触', icon: 'none' })
     }
   } catch (e) {
     console.error('加载菜品失败', e)
@@ -881,6 +925,11 @@ page {
 .dish-tag-soft {
   background: #efe1ca;
   color: #8a6837;
+}
+
+.dish-tag-source {
+  background: rgba(31, 26, 20, 0.08);
+  color: #1f1a14;
 }
 
 .dish-actions,

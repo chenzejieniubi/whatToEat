@@ -17,7 +17,19 @@
           </view>
 
           <view class="avatar-card" @tap="onProfileTap">
-            <view class="avatar-face">
+            <image
+              v-if="userInfo?.avatar"
+              class="avatar-page-img"
+              :src="userInfo.avatar"
+              mode="aspectFill"
+            />
+            <image
+              v-else-if="isLoggedIn"
+              class="avatar-page-img"
+              src="/static/my.png"
+              mode="aspectFill"
+            />
+            <view v-else class="avatar-face">
               <view class="avatar-head" />
               <view class="avatar-body" />
             </view>
@@ -64,15 +76,75 @@
         <view class="bottom-spacer" />
       </view>
     </scroll-view>
+
+    <!-- 登录授权弹窗 -->
+    <view
+      v-if="showLoginModal"
+      class="login-modal-mask"
+      @tap="closeLoginModal"
+    >
+      <view class="login-modal" @tap.stop>
+        <text class="login-modal-title">完善个人资料</text>
+        <text class="login-modal-desc">选择头像并填写昵称后，即可完成登录</text>
+
+        <!-- 头像选择 -->
+        <button
+          class="avatar-btn"
+          open-type="chooseAvatar"
+          @chooseavatar="onChooseAvatar"
+        >
+          <image
+            v-if="tempAvatar"
+            class="avatar-img"
+            :src="tempAvatar"
+            mode="aspectFill"
+          />
+          <image
+            v-else
+            class="avatar-img avatar-default"
+            src="/static/my.png"
+            mode="aspectFill"
+          />
+        </button>
+
+        <!-- 昵称输入 -->
+        <view class="nickname-row">
+          <text class="nickname-label">昵称</text>
+          <input
+            class="nickname-input"
+            type="nickname"
+            placeholder="请输入昵称"
+            :value="tempNickname"
+            :focus="shouldFocusNickname"
+            @input="onNicknameInput"
+            @confirm="onConfirmLogin"
+            ref="nicknameInputRef"
+          />
+        </view>
+
+        <view class="login-modal-actions">
+          <button class="btn-cancel" @tap="closeLoginModal">取消</button>
+          <button
+            class="btn-confirm"
+            :class="{ 'btn-confirm--disabled': !canSubmit }"
+            @tap="onConfirmLogin"
+          >
+            确认登录
+          </button>
+        </view>
+      </view>
+    </view>
   </view>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
-
-// ── 后端地址 ──
-const BASE_URL = "http://192.168.2.113:8000"; // TODO: 改为你的服务器地址
-// const BASE_URL = "http://127.0.0.1:8000"; // TODO: 改为你的服务器地址
+import { computed, onMounted, ref } from "vue";
+import { onShow } from "@dcloudio/uni-app";
+import {
+  checkAdmin,
+  cloudLogin,
+  getUserProfile,
+} from "@/utils/cloud";
 
 type MenuItem = {
   label: string;
@@ -84,22 +156,52 @@ type MenuItem = {
 // ── 登录状态 ──
 const isLoggedIn = ref(false);
 const userInfo = ref<{ nickname: string; avatar: string | null } | null>(null);
+const showLoginModal = ref(false);
+const tempAvatar = ref("");
+const tempNickname = ref("");
+const shouldFocusNickname = ref(false);
+const nicknameInputRef = ref<any>(null);
+let loginLock = false; // 防止重复提交
 
 const profileName = ref("点击登录");
 const profileDesc = ref("登录后享受更多功能");
 const promoTitle = ref("腊肠煲仔饭");
 const promoSubtitle = ref("懒人必选系列");
 const scrollTop = ref(0);
+const canSubmit = computed(() => Boolean(tempNickname.value.trim()));
 
-const menuItems: MenuItem[] = [
-  { label: "收藏夹", icon: "★", iconClass: "menu-icon--amber" },
-  { label: "浏览历史", icon: "◷", iconClass: "menu-icon--violet" },
-  { label: "食材管理", icon: "❧", iconClass: "menu-icon--green" },
-  { label: "意见反馈", icon: "✎", iconClass: "menu-icon--blue" },
-  { label: "关于我们", icon: "◉", iconClass: "menu-icon--gray" },
-  { label: "清除缓存", icon: "✕", iconClass: "menu-icon--orange" },
-  { label: "更多设置", icon: "◍", iconClass: "menu-icon--lavender" },
-];
+const menuItems = computed(() => {
+  const items: MenuItem[] = [
+    { label: "收藏夹", icon: "★", iconClass: "menu-icon--amber" },
+    { label: "浏览历史", icon: "◷", iconClass: "menu-icon--violet" },
+    { label: "食材管理", icon: "❧", iconClass: "menu-icon--green" },
+  ];
+  if (isAdmin.value) {
+    items.push({ label: "用户管理", icon: "👥", iconClass: "menu-icon--cyan" });
+    items.push({ label: "审核推荐食谱", icon: "📋", iconClass: "menu-icon--teal" });
+  }
+  items.push({ label: "意见反馈", icon: "✎", iconClass: "menu-icon--blue" });
+  items.push({ label: "关于我们", icon: "◉", iconClass: "menu-icon--gray" });
+  items.push({ label: "清除缓存", icon: "✕", iconClass: "menu-icon--orange" });
+  items.push({ label: "更多设置", icon: "◍", iconClass: "menu-icon--lavender" });
+  return items;
+});
+
+// ── 管理员功能 ──
+const isAdmin = ref(false);
+
+const checkIsAdmin = async () => {
+  try {
+    const res = await checkAdmin();
+    if (res.code === 0 && res.data?.isAdmin) {
+      isAdmin.value = true;
+    } else {
+      isAdmin.value = false;
+    }
+  } catch {
+    isAdmin.value = false;
+  }
+};
 
 // ── 工具函数 ──
 const showToast = (title: string) => {
@@ -107,68 +209,102 @@ const showToast = (title: string) => {
 };
 
 // ── 云开发登录 ──
-import { cloudLogin, getUserProfile } from "@/utils/cloud";
 
-// ── 从本地存储恢复登录态 ──
-const restoreSession = () => {
-  const saved = uni.getStorageSync("user_info");
-  if (saved) {
-    isLoggedIn.value = true;
-    userInfo.value = saved;
-    profileName.value = saved.nickname || saved.openid?.slice(0, 8) || "已登录";
-    profileDesc.value = "管理账号、会员权益等";
-    return;
-  }
-
-  // 自动调用云函数登录
-  autoLogin();
+// ── 从本地存储恢复登录态（不自动登录，需用户手动授权） ──
+const applyUser = (user: any) => {
+  isLoggedIn.value = true;
+  userInfo.value = user;
+  profileName.value = user.nickname || "已登录";
+  profileDesc.value = "管理账号、会员权益等";
+  isAdmin.value = user.role === "admin";
 };
 
-const autoLogin = async () => {
+const refreshUserProfile = async () => {
+  if (!isLoggedIn.value) return;
   try {
-    const res = await cloudLogin({ nickname: "微信用户" });
+    const res = await getUserProfile();
     if (res.code === 0 && res.data) {
-      const user = res.data.user;
-      uni.setStorageSync("user_info", user);
-      isLoggedIn.value = true;
-      userInfo.value = user;
-      profileName.value = user.nickname || user.openid?.slice(0, 8) || "已登录";
-      profileDesc.value = "管理账号、会员权益等";
+      uni.setStorageSync("user_info", res.data);
+      applyUser(res.data);
+      return;
     }
-  } catch (err) {
-    console.warn("自动登录失败:", err);
+  } catch {
+    // 网络失败时继续使用本地缓存，避免误退出登录。
   }
+  checkIsAdmin();
 };
 
-// ── 微信小程序登录 ──
-const onProfileTap = async () => {
+const restoreSession = async () => {
+  const saved = uni.getStorageSync("user_info");
+  if (!saved) return;
+  applyUser(saved);
+  await refreshUserProfile();
+};
+
+// ── 微信小程序登录（新方案：chooseAvatar + nickname） ──
+const onProfileTap = () => {
   if (isLoggedIn.value) {
     showToast("进入账号管理");
     return;
   }
-
   // #ifdef MP-WEIXIN
+  showLoginModal.value = true;
+  tempAvatar.value = "";
+  tempNickname.value = "";
+  shouldFocusNickname.value = false;
+  // #endif
+  // #ifndef MP-WEIXIN
+  showToast("请在微信小程序中登录");
+  // #endif
+};
+
+const onChooseAvatar = (e: any) => {
+  tempAvatar.value = e.detail.avatarUrl || "";
+  // 选完头像后自动聚焦昵称输入框
+  setTimeout(() => {
+    shouldFocusNickname.value = true;
+    nicknameInputRef.value?.focus();
+  }, 100);
+};
+
+const onNicknameInput = (e: any) => {
+  tempNickname.value = e.detail.value || "";
+};
+
+const closeLoginModal = () => {
+  showLoginModal.value = false;
+  shouldFocusNickname.value = false;
+};
+
+const onConfirmLogin = async () => {
+  if (loginLock) return;
+  if (!tempNickname.value.trim()) {
+    showToast("请输入昵称");
+    return;
+  }
+  loginLock = true;
+  setTimeout(() => { loginLock = false; }, 1000);
+  const nickname = tempNickname.value.trim();
+  const avatar = tempAvatar.value || "";
+
   try {
-    const res = await cloudLogin({ nickname: "微信用户" });
+    const res = await cloudLogin({ nickname, avatar });
     if (res.code === 0 && res.data) {
       const user = res.data.user;
-      uni.setStorageSync("user_info", user);
-      isLoggedIn.value = true;
-      userInfo.value = user;
-      profileName.value = user.nickname || user.openid?.slice(0, 8) || "已登录";
-      profileDesc.value = "管理账号、会员权益等";
+      const saveData = { ...user, nickname, avatar };
+      uni.setStorageSync("user_info", saveData);
+      applyUser(saveData);
+      if (!saveData.role) {
+        checkIsAdmin();
+      }
+      closeLoginModal();
       showToast("登录成功");
     } else {
       showToast(res.msg || "登录失败");
     }
-  } catch (err) {
+  } catch (err: any) {
     showToast("登录失败");
   }
-  // #endif
-
-  // #ifndef MP-WEIXIN
-  showToast("请在微信小程序中登录");
-  // #endif
 };
 
 const onPromoTap = () => showToast("查看商品详情");
@@ -178,12 +314,35 @@ const handleMenuTap = (item: MenuItem) => {
     showToast("请先登录");
     return;
   }
+  if (["清除缓存"].includes(item.label)) {
+    uni.removeStorageSync("user_info");
+    isLoggedIn.value = false;
+    userInfo.value = null;
+    isAdmin.value = false;
+    profileName.value = "未登录";
+    profileDesc.value = "登录后体验更多功能";
+    showToast("缓存已清除");
+    return;
+  }
+  if (item.label === "用户管理") {
+    uni.navigateTo({ url: "/pages/my/users" });
+    return;
+  }
+  if (item.label === "审核推荐食谱") {
+    uni.navigateTo({ url: "/pages/my/review" });
+    return;
+  }
   showToast(item.label);
 };
+
 
 onMounted(() => {
   uni.setNavigationBarTitle({ title: "我的" });
   restoreSession();
+});
+
+onShow(() => {
+  refreshUserProfile();
 });
 </script>
 
@@ -351,6 +510,12 @@ page {
   border: 6rpx solid rgba(255, 255, 255, 0.98);
   border-top: 0;
   border-radius: 0 0 104rpx 104rpx;
+}
+
+.avatar-page-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
 }
 
 .family-card,
@@ -633,6 +798,16 @@ page {
   background: linear-gradient(180deg, #fff3e7 0%, #ffe9d3 100%);
 }
 
+.menu-icon--cyan {
+  color: #0891b2;
+  background: linear-gradient(180deg, #e6faff 0%, #d1f5fa 100%);
+}
+
+.menu-icon--teal {
+  color: #0d9488;
+  background: linear-gradient(180deg, #e6fbf9 0%, #d1f7f3 100%);
+}
+
 .menu-label {
   color: #0f1115;
   font-size: 40rpx;
@@ -688,4 +863,128 @@ page {
   font-size: 20rpx;
   line-height: 1;
 }
+
+// ── 登录授权弹窗 ──
+.login-modal-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
+
+.login-modal {
+  width: 600rpx;
+  background: #fff;
+  border-radius: 24rpx;
+  padding: 48rpx 40rpx 36rpx;
+  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.18);
+}
+
+.login-modal-title {
+  display: block;
+  text-align: center;
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #111;
+}
+
+.login-modal-desc {
+  display: block;
+  margin: 12rpx 0 36rpx;
+  text-align: center;
+  color: #7c8491;
+  font-size: 24rpx;
+  line-height: 1.4;
+}
+
+.avatar-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 120rpx;
+  height: 120rpx;
+  margin: 0 auto 24rpx;
+  padding: 0;
+  background: #f5f5f5;
+  border-radius: 50%;
+  overflow: hidden;
+  line-height: 1;
+  &::after {
+    display: none;
+  }
+}
+
+.avatar-btn image {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.avatar-default {
+  opacity: 0.55;
+  filter: grayscale(0.3);
+}
+
+.nickname-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 36rpx;
+  padding: 0 8rpx;
+}
+
+.nickname-label {
+  font-size: 28rpx;
+  color: #333;
+  margin-right: 16rpx;
+  flex-shrink: 0;
+}
+
+.nickname-input {
+  flex: 1;
+  font-size: 28rpx;
+  border: 2rpx solid #e5e5e5;
+  border-radius: 12rpx;
+  padding: 14rpx 16rpx;
+}
+
+.login-modal-actions {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 8rpx;
+}
+
+.btn-cancel,
+.btn-confirm {
+  flex: 1;
+  font-size: 28rpx;
+  border-radius: 14rpx;
+  padding: 18rpx 0;
+  text-align: center;
+  border: none;
+  &::after {
+    display: none;
+  }
+}
+
+.btn-cancel {
+  background: #f0f0f0;
+  color: #666;
+}
+
+.btn-confirm {
+  background: linear-gradient(135deg, #ffb347, #ff6b6b);
+  color: #fff;
+}
+
+.btn-confirm--disabled {
+  opacity: 0.45;
+}
+
+
 </style>

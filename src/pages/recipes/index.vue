@@ -18,18 +18,27 @@
         </view>
       </view>
 
-      <view class="search-bar">
-        <view class="search-icon" />
-        <input
-          v-model="searchKeyword"
-          class="search-input"
-          placeholder="搜索"
-          placeholder-class="search-placeholder"
-          confirm-type="search"
-        />
+      <view class="search-row">
+        <view class="search-bar">
+          <view class="search-icon" />
+          <input
+            v-model="searchKeyword"
+            class="search-input"
+            placeholder="搜索"
+            placeholder-class="search-placeholder"
+            confirm-type="search"
+          />
+        </view>
+        <view
+          v-if="activeTab === 'mine'"
+          class="add-recipe-btn"
+          @tap="goToCreateRecipe"
+        >
+          <text class="add-recipe-icon">＋</text>
+        </view>
       </view>
 
-      <view class="hero-card">
+      <view class="hero-card" @tap="openRecipeDetail(heroRecipe)">
         <image class="hero-image" :src="heroRecipe.image" mode="aspectFill" />
         <view class="hero-overlay">
           <view class="hero-chip">今日推荐</view>
@@ -54,13 +63,20 @@
         <view class="recipe-grid-content">
           <view
             v-for="recipe in filteredRecipes"
-            :key="recipe.title"
+            :key="recipe.id || recipe.title"
             class="recipe-card"
+            @tap="openRecipeDetail(recipe)"
           >
-            <image class="recipe-image" :src="recipe.image" mode="aspectFill" />
+            <view class="recipe-image-wrap">
+              <image class="recipe-image" :src="recipe.image" mode="aspectFill" />
+            </view>
             <view class="recipe-body">
-              <text class="recipe-title">{{ recipe.title }}</text>
-              <text class="recipe-collect">{{ recipe.collect }}人收藏</text>
+              <view class="recipe-title-row">
+                <text class="recipe-title">{{ recipe.title }}</text>
+              </view>
+              <view class="recipe-meta-row">
+                <text class="recipe-collect">{{ recipe.collect }}人收藏</text>
+              </view>
             </view>
           </view>
         </view>
@@ -70,18 +86,29 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, ref } from "vue";
+import { onShow } from "@dcloudio/uni-app";
 import { getRecipes } from "@/utils/cloud";
 
 type RecipeItem = {
+  id?: string;
   title: string;
   category: string;
   collect: string;
   image: string;
   desc?: string;
+  cookTime?: string;
+  servings?: number | string;
+  ingredients?: unknown[];
+  steps?: unknown[];
+  tips?: string;
+  reviewStatus?: string | null;
+  shareToRecommend?: boolean;
 };
 
 type RecipeApiItem = {
+  _id?: string;
+  id?: string;
   title?: string;
   category?: unknown;
   image?: string;
@@ -91,6 +118,17 @@ type RecipeApiItem = {
   imageUrl?: string;
   description?: string;
   collect?: unknown;
+  collected?: unknown;
+  collectCount?: unknown;
+  favoriteCount?: unknown;
+  cookTime?: string;
+  duration?: string;
+  servings?: number | string;
+  ingredients?: unknown[];
+  steps?: unknown[];
+  tips?: string;
+  reviewStatus?: string | null;
+  shareToRecommend?: boolean;
 };
 
 const searchKeyword = ref("");
@@ -107,14 +145,21 @@ const heroRecipe = ref<RecipeItem>({
 });
 
 const categories = computed(() => {
-  const categorySet = new Set(
-    recipeList.value.map((recipe) => recipe.category),
-  );
-
+  const categorySet = new Set(recipeList.value.map((recipe) => recipe.category));
   return ["推荐", ...categorySet];
 });
 
 const switchTab = (tab: "recommended" | "mine") => {
+  if (tab === "mine") {
+    const userInfo = uni.getStorageSync("user_info");
+    if (!userInfo) {
+      uni.showToast({ title: "请先登录", icon: "none" });
+      setTimeout(() => {
+        uni.switchTab({ url: "/pages/my/index" });
+      }, 500);
+      return;
+    }
+  }
   activeTab.value = tab;
   activeCategory.value = "推荐";
   loadRecipes();
@@ -125,7 +170,7 @@ const resolveImage = (imagePath?: string) => {
     return "/static/recipes/hero-bowl.svg";
   }
 
-  if (imagePath.startsWith("http://") || imagePath.startsWith("https://")) {
+  if (imagePath.startsWith("cloud://") || imagePath.startsWith("http://") || imagePath.startsWith("https://")) {
     return imagePath;
   }
 
@@ -138,7 +183,7 @@ const resolveImage = (imagePath?: string) => {
 
 const normalizeText = (value: unknown, fallback = "") => {
   if (typeof value === "string") {
-    return value.trim();
+    return value.trim() || fallback;
   }
 
   if (value === null || value === undefined) {
@@ -150,7 +195,7 @@ const normalizeText = (value: unknown, fallback = "") => {
 
 const normalizeCategory = (category: unknown) => {
   if (typeof category === "string") {
-    return category.trim();
+    return category.trim() || "未分类";
   }
 
   if (category && typeof category === "object") {
@@ -162,14 +207,19 @@ const normalizeCategory = (category: unknown) => {
 };
 
 const normalizeRecipe = (item: RecipeApiItem): RecipeItem => ({
+  id: item._id || item.id,
   title: normalizeText(item.title) || normalizeText(item.name) || "未命名食谱",
   category: normalizeCategory(item.category),
-  collect:
-    typeof item.collect === "number"
-      ? item.collect.toFixed(1)
-      : normalizeText(item.collect, "0"),
+  collect: normalizeText(item.collect ?? item.collected ?? item.collectCount ?? item.favoriteCount, "0"),
   image: resolveImage(item.image || item.cover || item.imageUrl),
   desc: normalizeText(item.desc) || normalizeText(item.description),
+  cookTime: item.cookTime || item.duration,
+  servings: item.servings,
+  ingredients: item.ingredients,
+  steps: item.steps,
+  tips: item.tips,
+  reviewStatus: item.reviewStatus,
+  shareToRecommend: item.shareToRecommend,
 });
 
 const extractRecipeArray = (payload: unknown): RecipeApiItem[] => {
@@ -187,6 +237,16 @@ const extractRecipeArray = (payload: unknown): RecipeApiItem[] => {
   }
 
   return [];
+};
+
+const openRecipeDetail = (recipe: RecipeItem) => {
+  uni.setStorageSync("current_recipe_detail", recipe);
+  const query = recipe.id ? `?id=${encodeURIComponent(recipe.id)}` : "";
+  uni.navigateTo({ url: `/pages/recipes/detail${query}` });
+};
+
+const goToCreateRecipe = () => {
+  uni.navigateTo({ url: "/pages/recipes/create" });
 };
 
 const loadRecipes = async () => {
@@ -216,7 +276,7 @@ const loadRecipes = async () => {
   }
 };
 
-onMounted(() => {
+onShow(() => {
   loadRecipes();
 });
 
@@ -224,11 +284,8 @@ const filteredRecipes = computed(() => {
   const keyword = searchKeyword.value.trim().toLowerCase();
 
   return recipeList.value.filter((recipe) => {
-    const matchesCategory =
-      activeCategory.value === "推荐" ||
-      recipe.category === activeCategory.value;
-    const matchesKeyword =
-      !keyword || recipe.title.toLowerCase().includes(keyword);
+    const matchesCategory = activeCategory.value === "推荐" || recipe.category === activeCategory.value;
+    const matchesKeyword = !keyword || recipe.title.toLowerCase().includes(keyword);
 
     return matchesCategory && matchesKeyword;
   });
@@ -247,11 +304,7 @@ page {
   height: 100%;
   overflow: hidden;
   background:
-    radial-gradient(
-      circle at top,
-      rgba(255, 255, 255, 0.94),
-      rgba(248, 248, 248, 0.98) 34%
-    ),
+    radial-gradient(circle at top, rgba(255, 255, 255, 0.94), rgba(248, 248, 248, 0.98) 34%),
     linear-gradient(180deg, #fbfbfb 0%, #f5f5f5 100%);
   color: #1f1f1f;
 
@@ -295,7 +348,14 @@ page {
     }
   }
 
+  .search-row {
+    display: flex;
+    align-items: center;
+    gap: 20rpx;
+  }
+
   .search-bar {
+    flex: 1;
     display: flex;
     align-items: center;
     gap: 18rpx;
@@ -337,6 +397,25 @@ page {
     color: #b8b8b8;
   }
 
+  .add-recipe-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 90rpx;
+    height: 90rpx;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #26b7c8, #47c7d6);
+    box-shadow: 0 8rpx 24rpx rgba(38, 183, 200, 0.3);
+    flex-shrink: 0;
+
+    .add-recipe-icon {
+      font-size: 44rpx;
+      color: #fff;
+      font-weight: 300;
+      line-height: 1;
+    }
+  }
+
   .hero-card {
     position: relative;
     overflow: hidden;
@@ -359,11 +438,7 @@ page {
       justify-content: flex-end;
       gap: 12rpx;
       padding: 28rpx;
-      background: linear-gradient(
-        180deg,
-        rgba(0, 0, 0, 0.04) 0%,
-        rgba(0, 0, 0, 0.34) 100%
-      );
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.04) 0%, rgba(0, 0, 0, 0.34) 100%);
       color: #fff;
     }
 
@@ -436,10 +511,22 @@ page {
     background: rgba(255, 255, 255, 0.96);
     box-shadow: 0 14rpx 38rpx rgba(20, 20, 20, 0.06);
 
-    .recipe-image {
+    .recipe-image-wrap {
+      position: relative;
       width: 100%;
       height: 340rpx;
       background: #ececec;
+    }
+
+    .recipe-image {
+      width: 100%;
+      height: 100%;
+    }
+
+    .recipe-title-row {
+      display: flex;
+      align-items: center;
+      min-height: 44rpx;
     }
 
     .recipe-body {
@@ -453,12 +540,25 @@ page {
       font-size: 32rpx;
       font-weight: 700;
       color: #1f1f1f;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .recipe-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12rpx;
+      min-height: 48rpx;
     }
 
     .recipe-collect {
       font-size: 24rpx;
       color: #b0b0b0;
+      min-width: 0;
+      flex: 1;
     }
+
   }
 }
 </style>

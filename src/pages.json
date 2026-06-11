@@ -10,25 +10,50 @@
     {
       "path": "pages/recipes/index",
       "style": {
-        "navigationBarTitleText": "uni-app"
+        "navigationBarTitleText": "食谱"
+      }
+    },
+    {
+      "path": "pages/recipes/detail",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "食谱详情"
       }
     },
     {
       "path": "pages/random/index",
       "style": {
-        "navigationBarTitleText": "uni-app"
+        "navigationBarTitleText": "随机"
       }
     },
     {
       "path": "pages/orderFood/index",
       "style": {
-        "navigationBarTitleText": "uni-app"
+        "navigationBarTitleText": "点餐"
       }
     },
     {
       "path": "pages/my/index",
       "style": {
-        "navigationBarTitleText": "uni-app"
+        "navigationBarTitleText": "我的"
+      }
+    },
+    {
+      "path": "pages/recipes/create",
+      "style": {
+        "navigationBarTitleText": "新建食谱"
+      }
+    },
+    {
+      "path": "pages/my/review",
+      "style": {
+        "navigationBarTitleText": "审核推荐食谱"
+      }
+    },
+    {
+      "path": "pages/my/users",
+      "style": {
+        "navigationBarTitleText": "用户管理"
       }
     }
   ],
