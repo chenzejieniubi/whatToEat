@@ -1,0 +1,61 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="1200"
+  height="600"
+  viewBox="0 0 1200 600"
+>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1">
+      <stop stop-color="#122d40" />
+      <stop offset="1" stop-color="#071521" />
+    </linearGradient>
+    <pattern id="grid" width="86" height="86" patternUnits="userSpaceOnUse">
+      <path
+        d="M86 0H0V86"
+        fill="none"
+        stroke="#c9a565"
+        stroke-opacity=".27"
+        stroke-width="2"
+      />
+    </pattern>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h1200v600H0z" />
+  <g transform="translate(680 45) rotate(12 200 250)">
+    <path
+      fill="#19323d"
+      stroke="#c6a165"
+      stroke-width="4"
+      d="M0 0h460v560H0z"
+    />
+    <path fill="url(#grid)" d="M15 15h430v530H15z" />
+    <g fill="#e4c48b" stroke="#9f7847" stroke-width="7">
+      <circle cx="110" cy="135" r="57" />
+      <circle cx="320" cy="420" r="57" />
+    </g>
+    <g fill="#243e4a" stroke="#bfa271" stroke-width="5">
+      <circle cx="320" cy="135" r="57" />
+      <circle cx="110" cy="420" r="57" />
+    </g>
+    <g
+      font-family="serif"
+      font-size="64"
+      text-anchor="middle"
+      dominant-baseline="central"
+    >
+      <text x="110" y="135" fill="#a93a33">帅</text>
+      <text x="320" y="420" fill="#233441">将</text>
+      <text x="320" y="135" fill="#e4c48b">?</text>
+      <text x="110" y="420" fill="#e4c48b">?</text>
+    </g>
+    <text
+      x="230"
+      y="295"
+      fill="#c9a565"
+      font-size="30"
+      text-anchor="middle"
+      letter-spacing="15"
+    >
+      楚河 汉界
+    </text>
+  </g>
+</svg>

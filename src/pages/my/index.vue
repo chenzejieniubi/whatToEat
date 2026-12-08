@@ -78,11 +78,7 @@
     </scroll-view>
 
     <!-- 登录授权弹窗 -->
-    <view
-      v-if="showLoginModal"
-      class="login-modal-mask"
-      @tap="closeLoginModal"
-    >
+    <view v-if="showLoginModal" class="login-modal-mask" @tap="closeLoginModal">
       <view class="login-modal" @tap.stop>
         <text class="login-modal-title">完善个人资料</text>
         <text class="login-modal-desc">选择头像并填写昵称后，即可完成登录</text>
@@ -134,17 +130,15 @@
         </view>
       </view>
     </view>
+    <RecipeTabBar current="my" />
   </view>
 </template>
 
 <script setup lang="ts">
+import RecipeTabBar from "@/components/RecipeTabBar.vue";
 import { computed, onMounted, ref } from "vue";
 import { onShow } from "@dcloudio/uni-app";
-import {
-  checkAdmin,
-  cloudLogin,
-  getUserProfile,
-} from "@/utils/cloud";
+import { checkAdmin, cloudLogin, getUserProfile } from "@/utils/cloud";
 
 type MenuItem = {
   label: string;
@@ -178,12 +172,20 @@ const menuItems = computed(() => {
   ];
   if (isAdmin.value) {
     items.push({ label: "用户管理", icon: "👥", iconClass: "menu-icon--cyan" });
-    items.push({ label: "审核推荐食谱", icon: "📋", iconClass: "menu-icon--teal" });
+    items.push({
+      label: "审核推荐食谱",
+      icon: "📋",
+      iconClass: "menu-icon--teal",
+    });
   }
   items.push({ label: "意见反馈", icon: "✎", iconClass: "menu-icon--blue" });
   items.push({ label: "关于我们", icon: "◉", iconClass: "menu-icon--gray" });
   items.push({ label: "清除缓存", icon: "✕", iconClass: "menu-icon--orange" });
-  items.push({ label: "更多设置", icon: "◍", iconClass: "menu-icon--lavender" });
+  items.push({
+    label: "更多设置",
+    icon: "◍",
+    iconClass: "menu-icon--lavender",
+  });
   return items;
 });
 
@@ -283,7 +285,9 @@ const onConfirmLogin = async () => {
     return;
   }
   loginLock = true;
-  setTimeout(() => { loginLock = false; }, 1000);
+  setTimeout(() => {
+    loginLock = false;
+  }, 1000);
   const nickname = tempNickname.value.trim();
   const avatar = tempAvatar.value || "";
 
@@ -334,7 +338,6 @@ const handleMenuTap = (item: MenuItem) => {
   }
   showToast(item.label);
 };
-
 
 onMounted(() => {
   uni.setNavigationBarTitle({ title: "我的" });
@@ -985,6 +988,4 @@ page {
 .btn-confirm--disabled {
   opacity: 0.45;
 }
-
-
 </style>

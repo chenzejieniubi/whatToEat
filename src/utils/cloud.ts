@@ -48,6 +48,21 @@ export function getRecipeDetail(id: string) {
   return callCloud('getRecipeDetail', { id });
 }
 
+/** 获取公区菜谱评论 */
+export function getRecipeComments(recipeId: string) {
+  return callCloud('getRecipeComments', { recipeId });
+}
+
+/** 发布公区菜谱评论 */
+export function addRecipeComment(recipeId: string, content: string, image = '') {
+  return callCloud('addRecipeComment', { recipeId, content, image });
+}
+
+/** 根据菜谱步骤生成 AI 菜谱图 */
+export function generateRecipeImage(recipeId: string, userPrompt = '') {
+  return callCloud('generateRecipeImage', { recipeId, userPrompt });
+}
+
 /** 创建食谱 */
 export function createRecipe(data: Record<string, any>) {
   console.log('czj准备创建食谱，数据是', data);

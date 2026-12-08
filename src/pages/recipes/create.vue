@@ -1,6 +1,22 @@
 <template>
   <view class="create-page">
     <scroll-view class="form-scroll" scroll-y show-scrollbar="false">
+      <view v-if="!editId" class="ai-photo-card">
+        <view class="ai-photo-copy">
+          <text class="ai-photo-title">拍照生成菜谱</text>
+          <text class="ai-photo-hint">
+            照片将发送给 AI 识别，食材和做法为推测，保存前可修改。
+          </text>
+        </view>
+        <button
+          class="ai-photo-btn"
+          :disabled="generatingPhoto"
+          :loading="generatingPhoto"
+          @tap="startPhotoRecipe"
+        >
+          {{ generatingPhoto ? "识别中" : "拍照 / 选图" }}
+        </button>
+      </view>
       <view class="hero-section">
         <view class="cover-upload" @tap="chooseCover">
           <image
@@ -208,10 +224,14 @@
       <view class="submit-area">
         <view
           class="submit-btn"
-          :class="{ 'is-disabled': !canSubmit || submitting }"
+          :class="{
+            'is-disabled': !canSubmit || submitting || generatingPhoto,
+          }"
           @tap="onSubmit"
         >
-          <text class="submit-text">{{ submitting ? "保存中..." : (editId ? "保存修改" : "发布食谱") }}</text>
+          <text class="submit-text">
+            {{ submitting ? "保存中..." : editId ? "保存修改" : "发布食谱" }}
+          </text>
         </view>
       </view>
     </scroll-view>
@@ -252,6 +272,7 @@ const submitting = ref(false);
 const editId = ref("");
 const editReviewStatus = ref<string | null>(null);
 const loadingEdit = ref(false);
+const generatingPhoto = ref(false);
 
 const normalizeText = (value: unknown, fallback = "") => {
   if (typeof value === "string") return value.trim() || fallback;
@@ -308,7 +329,9 @@ const normalizeSteps = (steps: unknown): StepItem[] => {
       }
 
       return {
-        text: normalizeText(item?.text ?? item?.desc ?? item?.description ?? item?.content),
+        text: normalizeText(
+          item?.text ?? item?.desc ?? item?.description ?? item?.content,
+        ),
         image: normalizeText(item?.image ?? item?.imageUrl ?? item?.cover),
       };
     })
@@ -328,7 +351,9 @@ const fillFormFromRecipe = (r: any) => {
   form.value.cookTime = normalizeText(r.cookTime ?? r.duration);
   form.value.equipment = normalizeText(r.equipment);
   form.value.tips = normalizeText(r.tips);
-  form.value.shareToRecommend = Boolean(r.shareToRecommend ?? r.shareToRecommended ?? false);
+  form.value.shareToRecommend = Boolean(
+    r.shareToRecommend ?? r.shareToRecommended ?? false,
+  );
   form.value.ingredients = normalizeIngredients(r.ingredients);
   form.value.steps = normalizeSteps(r.steps ?? r.cookSteps ?? r.stepList);
 };
@@ -339,7 +364,11 @@ const loadRecipeForEdit = async (id: string) => {
   editId.value = id;
 
   const cached = uni.getStorageSync("current_recipe_detail");
-  if (cached && typeof cached === "object" && ((cached as any).id === id || (cached as any)._id === id)) {
+  if (
+    cached &&
+    typeof cached === "object" &&
+    ((cached as any).id === id || (cached as any)._id === id)
+  ) {
     fillFormFromRecipe(cached);
   }
 
@@ -358,10 +387,14 @@ const loadRecipeForEdit = async (id: string) => {
   }
 };
 
-const canSubmit = computed(() => form.value.title.trim().length > 0);
+const canSubmit = computed(
+  () => form.value.title.trim().length > 0 && !generatingPhoto.value,
+);
 
 const handleShareSwitch = (event: Event) => {
-  form.value.shareToRecommend = (event as unknown as { detail: { value: boolean } }).detail.value;
+  form.value.shareToRecommend = (
+    event as unknown as { detail: { value: boolean } }
+  ).detail.value;
 };
 
 const goBack = () => {
@@ -371,13 +404,77 @@ const goBack = () => {
     return;
   }
 
-  uni.switchTab({ url: "/pages/recipes/index" });
+  uni.reLaunch({ url: "/pages/recipes/index" });
 };
 
 const chooseCover = () => {
   pickSingleImage((filePath) => {
     form.value.cover = filePath;
   });
+};
+
+const startPhotoRecipe = () => {
+  if (generatingPhoto.value) return;
+  const proceed = () =>
+    pickSingleImage(async (filePath) => {
+      generatingPhoto.value = true;
+      try {
+        // #ifdef MP-WEIXIN
+        const compressed = await new Promise<string>((resolve, reject) =>
+          uni.compressImage({
+            src: filePath,
+            quality: 60,
+            success: (res) => resolve(res.tempFilePath),
+            fail: reject,
+          }),
+        );
+        const imageBase64 = await new Promise<string>((resolve, reject) => {
+          (wx as any).getFileSystemManager().readFile({
+            filePath: compressed,
+            encoding: "base64",
+            success: (result: { data: string }) => resolve(result.data),
+            fail: reject,
+          });
+        });
+        if (imageBase64.length > 2000000)
+          throw new Error("照片过大，请选择较小的照片");
+        const result = await callCloud("generatePhotoRecipe", { imageBase64 });
+        if (result.code !== 0 || !result.data)
+          throw new Error(result.msg || "生成菜谱失败");
+        fillFormFromRecipe({
+          ...result.data,
+          cover: filePath,
+          shareToRecommend: false,
+        });
+        uni.showToast({ title: "已生成，请检查并编辑", icon: "none" });
+        // #endif
+        // #ifndef MP-WEIXIN
+        uni.showToast({ title: "请在微信小程序中使用", icon: "none" });
+        // #endif
+      } catch (error: any) {
+        uni.showModal({
+          title: "生成失败",
+          content: String(error?.message || "请检查网络和服务配置后重试"),
+          showCancel: false,
+        });
+      } finally {
+        generatingPhoto.value = false;
+      }
+    });
+  if (
+    form.value.title ||
+    form.value.desc ||
+    form.value.ingredients.some((item) => item.name || item.amount) ||
+    form.value.steps.some((item) => item.text)
+  ) {
+    uni.showModal({
+      title: "重新生成菜谱？",
+      content: "生成后会替换当前填写的内容，请先保存需要保留的信息。",
+      success: (res) => {
+        if (res.confirm) proceed();
+      },
+    });
+  } else proceed();
 };
 
 const pickSingleImage = (onPicked: (filePath: string) => void) => {
@@ -441,7 +538,12 @@ const getFileExt = (filePath: string) => {
 
 const uploadCoverIfNeeded = async () => {
   const cover = form.value.cover;
-  if (!cover || cover.startsWith("cloud://") || cover.startsWith("http://") || cover.startsWith("https://")) {
+  if (
+    !cover ||
+    cover.startsWith("cloud://") ||
+    cover.startsWith("http://") ||
+    cover.startsWith("https://")
+  ) {
     return cover;
   }
 
@@ -461,7 +563,11 @@ const uploadStepImages = async (steps: StepItem[]) => {
   for (const step of steps) {
     if (!step.text.trim() && !step.image) continue;
     let imageUrl = step.image || "";
-    if (imageUrl && !imageUrl.startsWith("cloud://") && !imageUrl.startsWith("http")) {
+    if (
+      imageUrl &&
+      !imageUrl.startsWith("cloud://") &&
+      !imageUrl.startsWith("http")
+    ) {
       const ext = getFileExt(imageUrl);
       const cloudPath = `recipes/steps/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
       const res = await wx.cloud.uploadFile({ cloudPath, filePath: imageUrl });
@@ -472,7 +578,10 @@ const uploadStepImages = async (steps: StepItem[]) => {
   return results;
 };
 
-const buildPayload = (image: string, stepImages: { text: string; image: string }[]) => {
+const buildPayload = (
+  image: string,
+  stepImages: { text: string; image: string }[],
+) => {
   const title = form.value.title.trim();
   const desc = form.value.desc.trim();
   const cookTime = form.value.cookTime.trim() || "30 分钟";
@@ -513,7 +622,7 @@ const buildPayload = (image: string, stepImages: { text: string; image: string }
 };
 
 const onSubmit = async () => {
-  if (submitting.value) return;
+  if (submitting.value || generatingPhoto.value) return;
 
   if (!canSubmit.value) {
     uni.showToast({ title: "先给食谱起个名字", icon: "none" });
@@ -523,7 +632,10 @@ const onSubmit = async () => {
   let syncToRecommended = false;
 
   // 编辑模式：已分享食谱提示是否同步
-  if (editId.value && ["approved", "pending"].includes(editReviewStatus.value || "")) {
+  if (
+    editId.value &&
+    ["approved", "pending"].includes(editReviewStatus.value || "")
+  ) {
     const doSync = await new Promise<boolean>((resolve) => {
       uni.showModal({
         title: "同步更新",
@@ -592,13 +704,52 @@ page {
 </style>
 
 <style lang="scss" scoped>
+.ai-photo-card {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-bottom: 24rpx;
+  padding: 24rpx;
+  border-radius: 20rpx;
+  background: #e8f8f6;
+}
+.ai-photo-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8rpx;
+}
+.ai-photo-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #176f6d;
+}
+.ai-photo-hint {
+  font-size: 21rpx;
+  line-height: 1.5;
+  color: #628986;
+}
+.ai-photo-btn {
+  margin: 0;
+  padding: 0 20rpx;
+  border-radius: 999rpx;
+  background: #17b6b8;
+  color: #fff;
+  font-size: 22rpx;
+  line-height: 60rpx;
+  white-space: nowrap;
+}
 .create-page {
   display: flex;
   flex-direction: column;
   height: 100%;
   overflow: hidden;
   background:
-    radial-gradient(circle at top left, rgba(255, 255, 255, 0.98), rgba(247, 248, 246, 0.98) 38%),
+    radial-gradient(
+      circle at top left,
+      rgba(255, 255, 255, 0.98),
+      rgba(247, 248, 246, 0.98) 38%
+    ),
     linear-gradient(180deg, #fbfbf9 0%, #f1f4f3 100%);
   color: #171717;
 }

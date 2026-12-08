@@ -7,6 +7,7 @@ declare const wx: {
       success?: (res: unknown) => void
       fail?: (err: unknown) => void
     }): void
+    downloadFile(options: { fileID: string }): Promise<{ tempFilePath: string }>
     uploadFile(options: {
       cloudPath: string
       filePath: string

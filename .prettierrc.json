@@ -1,0 +1,16 @@
+{
+  "overrides": [
+    {
+      "files": ["src/pages.json", "src/manifest.json"],
+      "options": {
+        "parser": "jsonc"
+      }
+    },
+    {
+      "files": "*.vue",
+      "options": {
+        "htmlWhitespaceSensitivity": "ignore"
+      }
+    }
+  ]
+}

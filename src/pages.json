@@ -2,95 +2,96 @@
   "easycom": {
     "autoscan": true,
     "custom": {
-      "^uni-(.*)": "@dcloudio/uni-ui/lib/uni-$1/uni-$1.vue"
-    }
+      "^uni-(.*)": "@dcloudio/uni-ui/lib/uni-$1/uni-$1.vue",
+    },
   },
   "pages": [
     //pages数组中第一项表示应用启动页，参考：https://uniapp.dcloud.io/collocation/pages
     {
+      "path": "pages/index/index",
+      "style": { "navigationBarTitleText": "奇思妙想工具集锦" },
+    },
+    {
+      "path": "pages/blind-chess/index",
+      "style": {
+        "navigationBarTitleText": "盲盒象棋 · 揭棋",
+        "navigationBarBackgroundColor": "#071521",
+        "navigationBarTextStyle": "white",
+        "backgroundColor": "#071521",
+      },
+    },
+    {
+      "path": "pages/help/index",
+      "style": { "navigationBarTitleText": "帮我付一单(口嗨版)" },
+    },
+    {
+      "path": "pages/snake/index",
+      "style": {
+        "navigationBarTitleText": "贪吃蛇",
+        "navigationBarBackgroundColor": "#04111e",
+        "navigationBarTextStyle": "white",
+        "backgroundColor": "#04111e",
+        "enablePullDownRefresh": false,
+      },
+    },
+    {
+      "path": "pages/daily/index",
+      "style": { "navigationBarTitleText": "一句高性价比人生指南" },
+    },
+    {
       "path": "pages/recipes/index",
       "style": {
-        "navigationBarTitleText": "食谱"
-      }
+        "navigationBarTitleText": "食谱",
+      },
     },
     {
       "path": "pages/recipes/detail",
       "style": {
         "navigationStyle": "custom",
-        "navigationBarTitleText": "食谱详情"
-      }
+        "navigationBarTitleText": "食谱详情",
+      },
     },
     {
       "path": "pages/random/index",
       "style": {
-        "navigationBarTitleText": "随机"
-      }
+        "navigationBarTitleText": "随机",
+      },
     },
     {
       "path": "pages/orderFood/index",
       "style": {
-        "navigationBarTitleText": "点餐"
-      }
+        "navigationBarTitleText": "点餐",
+      },
     },
     {
       "path": "pages/my/index",
       "style": {
-        "navigationBarTitleText": "我的"
-      }
+        "navigationBarTitleText": "我的",
+      },
     },
     {
       "path": "pages/recipes/create",
       "style": {
-        "navigationBarTitleText": "新建食谱"
-      }
+        "navigationBarTitleText": "新建食谱",
+      },
     },
     {
       "path": "pages/my/review",
       "style": {
-        "navigationBarTitleText": "审核推荐食谱"
-      }
+        "navigationBarTitleText": "审核推荐食谱",
+      },
     },
     {
       "path": "pages/my/users",
       "style": {
-        "navigationBarTitleText": "用户管理"
-      }
-    }
+        "navigationBarTitleText": "用户管理",
+      },
+    },
   ],
-  "tabBar": {
-    "color": "#666",
-    "selectedColor": "#007aff",
-    "list": [
-      {
-        "pagePath": "pages/recipes/index",
-        "text": "食谱",
-        "iconPath": "static/recipes.png",
-        "selectedIconPath": "static/recipes.png"
-      },
-      {
-        "pagePath": "pages/random/index",
-        "text": "随机",
-        "iconPath": "static/random.png",
-        "selectedIconPath": "static/random.png"
-      },
-      {
-        "pagePath": "pages/orderFood/index",
-        "text": "点餐",
-        "iconPath": "static/orderFood.png",
-        "selectedIconPath": "static/orderFood.png"
-      },
-      {
-        "pagePath": "pages/my/index",
-        "text": "我的",
-        "iconPath": "static/my.png",
-        "selectedIconPath": "static/my.png"
-      }
-    ]
-  },
   "globalStyle": {
     "navigationBarTextStyle": "black",
-    "navigationBarTitleText": "uni-app",
+    "navigationBarTitleText": "奇思妙想工具集锦",
     "navigationBarBackgroundColor": "#F8F8F8",
-    "backgroundColor": "#F8F8F8"
-  }
+    "backgroundColor": "#F8F8F8",
+  },
 }

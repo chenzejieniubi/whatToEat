@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="500" viewBox="0 0 1000 500">
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#061a28"/><stop offset="1" stop-color="#11443d"/></linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#86f3c1" stroke-opacity=".10"/></pattern>
+    <filter id="glow"><feGaussianBlur stdDeviation="12"/></filter>
+  </defs>
+  <path fill="url(#bg)" d="M0 0H1000V500H0z"/><path fill="url(#grid)" d="M0 0H1000V500H0z"/>
+  <path d="M520 380H640V300H800V180H720" fill="none" stroke="#78eabb" stroke-width="44" opacity=".2" filter="url(#glow)"/>
+  <g fill="#3ab995" stroke="#0d3335" stroke-width="4">
+    <rect x="500" y="360" width="40" height="40" rx="5"/><rect x="540" y="360" width="40" height="40" rx="5"/><rect x="580" y="360" width="40" height="40" rx="5"/><rect x="620" y="360" width="40" height="40" rx="5"/><rect x="620" y="320" width="40" height="40" rx="5"/>
+    <rect x="620" y="280" width="40" height="40" rx="5"/><rect x="660" y="280" width="40" height="40" rx="5"/><rect x="700" y="280" width="40" height="40" rx="5"/><rect x="740" y="280" width="40" height="40" rx="5"/><rect x="780" y="280" width="40" height="40" rx="5"/>
+    <rect x="780" y="240" width="40" height="40" rx="5"/><rect x="780" y="200" width="40" height="40" rx="5"/><rect x="780" y="160" width="40" height="40" rx="5"/><rect x="740" y="160" width="40" height="40" rx="5"/>
+    <rect x="700" y="160" width="40" height="40" rx="7" fill="#a4f5c8"/>
+  </g>
+  <path d="M709 169h7v7h-7zm0 17h7v7h-7z" fill="#093f35"/>
+  <rect x="580" y="160" width="32" height="32" rx="9" fill="#ff7e83"/><path d="M596 160v-10h14v7h-7v3" fill="#9eefbf"/>
+  <path d="M877 86h8v8h-8zm-397 38h6v6h-6zm404 294h6v6h-6z" fill="#8deecb" opacity=".5"/>
+</svg>

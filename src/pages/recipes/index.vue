@@ -18,6 +18,17 @@
         </view>
       </view>
 
+      <view class="photo-recipe-entry" @tap="goToPhotoRecipe">
+        <text class="photo-recipe-icon">✦</text>
+        <view class="photo-recipe-copy">
+          <text class="photo-recipe-title">拍照生成菜谱</text>
+          <text class="photo-recipe-hint">
+            拍下喜欢的菜，生成可编辑的复刻食谱
+          </text>
+        </view>
+        <text class="photo-recipe-arrow">›</text>
+      </view>
+
       <view class="search-row">
         <view class="search-bar">
           <view class="search-icon" />
@@ -68,7 +79,11 @@
             @tap="openRecipeDetail(recipe)"
           >
             <view class="recipe-image-wrap">
-              <image class="recipe-image" :src="recipe.image" mode="aspectFill" />
+              <image
+                class="recipe-image"
+                :src="recipe.image"
+                mode="aspectFill"
+              />
             </view>
             <view class="recipe-body">
               <view class="recipe-title-row">
@@ -82,10 +97,12 @@
         </view>
       </scroll-view>
     </view>
+    <RecipeTabBar current="recipes" />
   </view>
 </template>
 
 <script setup lang="ts">
+import RecipeTabBar from "@/components/RecipeTabBar.vue";
 import { computed, ref } from "vue";
 import { onShow } from "@dcloudio/uni-app";
 import { getRecipes } from "@/utils/cloud";
@@ -145,7 +162,9 @@ const heroRecipe = ref<RecipeItem>({
 });
 
 const categories = computed(() => {
-  const categorySet = new Set(recipeList.value.map((recipe) => recipe.category));
+  const categorySet = new Set(
+    recipeList.value.map((recipe) => recipe.category),
+  );
   return ["推荐", ...categorySet];
 });
 
@@ -155,7 +174,7 @@ const switchTab = (tab: "recommended" | "mine") => {
     if (!userInfo) {
       uni.showToast({ title: "请先登录", icon: "none" });
       setTimeout(() => {
-        uni.switchTab({ url: "/pages/my/index" });
+        uni.navigateTo({ url: "/pages/my/index" });
       }, 500);
       return;
     }
@@ -170,7 +189,11 @@ const resolveImage = (imagePath?: string) => {
     return "/static/recipes/hero-bowl.svg";
   }
 
-  if (imagePath.startsWith("cloud://") || imagePath.startsWith("http://") || imagePath.startsWith("https://")) {
+  if (
+    imagePath.startsWith("cloud://") ||
+    imagePath.startsWith("http://") ||
+    imagePath.startsWith("https://")
+  ) {
     return imagePath;
   }
 
@@ -210,7 +233,10 @@ const normalizeRecipe = (item: RecipeApiItem): RecipeItem => ({
   id: item._id || item.id,
   title: normalizeText(item.title) || normalizeText(item.name) || "未命名食谱",
   category: normalizeCategory(item.category),
-  collect: normalizeText(item.collect ?? item.collected ?? item.collectCount ?? item.favoriteCount, "0"),
+  collect: normalizeText(
+    item.collect ?? item.collected ?? item.collectCount ?? item.favoriteCount,
+    "0",
+  ),
   image: resolveImage(item.image || item.cover || item.imageUrl),
   desc: normalizeText(item.desc) || normalizeText(item.description),
   cookTime: item.cookTime || item.duration,
@@ -249,6 +275,10 @@ const goToCreateRecipe = () => {
   uni.navigateTo({ url: "/pages/recipes/create" });
 };
 
+const goToPhotoRecipe = () => {
+  uni.navigateTo({ url: "/pages/recipes/create" });
+};
+
 const loadRecipes = async () => {
   try {
     const params: Record<string, any> = {};
@@ -268,7 +298,8 @@ const loadRecipes = async () => {
     if (normalizedRecipes.length > 0) {
       heroRecipe.value = {
         ...normalizedRecipes[0],
-        desc: normalizedRecipes[0].desc || "清爽不油腻，适合一锅端上桌的家常晚餐。",
+        desc:
+          normalizedRecipes[0].desc || "清爽不油腻，适合一锅端上桌的家常晚餐。",
       };
     }
   } catch (error) {
@@ -284,8 +315,11 @@ const filteredRecipes = computed(() => {
   const keyword = searchKeyword.value.trim().toLowerCase();
 
   return recipeList.value.filter((recipe) => {
-    const matchesCategory = activeCategory.value === "推荐" || recipe.category === activeCategory.value;
-    const matchesKeyword = !keyword || recipe.title.toLowerCase().includes(keyword);
+    const matchesCategory =
+      activeCategory.value === "推荐" ||
+      recipe.category === activeCategory.value;
+    const matchesKeyword =
+      !keyword || recipe.title.toLowerCase().includes(keyword);
 
     return matchesCategory && matchesKeyword;
   });
@@ -300,11 +334,44 @@ page {
 </style>
 
 <style scoped lang="scss">
+.photo-recipe-entry {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  padding: 18rpx 22rpx;
+  border-radius: 20rpx;
+  background: #e8f8f6;
+  color: #177a79;
+}
+.photo-recipe-icon {
+  font-size: 38rpx;
+}
+.photo-recipe-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4rpx;
+}
+.photo-recipe-title {
+  font-size: 26rpx;
+  font-weight: 600;
+}
+.photo-recipe-hint {
+  font-size: 20rpx;
+  color: #6c9692;
+}
+.photo-recipe-arrow {
+  font-size: 38rpx;
+}
 .recipe-page {
   height: 100%;
   overflow: hidden;
   background:
-    radial-gradient(circle at top, rgba(255, 255, 255, 0.94), rgba(248, 248, 248, 0.98) 34%),
+    radial-gradient(
+      circle at top,
+      rgba(255, 255, 255, 0.94),
+      rgba(248, 248, 248, 0.98) 34%
+    ),
     linear-gradient(180deg, #fbfbfb 0%, #f5f5f5 100%);
   color: #1f1f1f;
 
@@ -314,14 +381,14 @@ page {
     box-sizing: border-box;
     height: 100%;
     min-height: 0;
-    padding: 24rpx 24rpx 24rpx;
+    padding: 24rpx 24rpx calc(124rpx + env(safe-area-inset-bottom));
   }
 
   .switcher {
     display: flex;
     justify-content: center;
     gap: 88rpx;
-    margin: 52rpx 0 32rpx;
+    margin: 32rpx 0 32rpx;
 
     .switcher-item {
       position: relative;
@@ -438,7 +505,11 @@ page {
       justify-content: flex-end;
       gap: 12rpx;
       padding: 28rpx;
-      background: linear-gradient(180deg, rgba(0, 0, 0, 0.04) 0%, rgba(0, 0, 0, 0.34) 100%);
+      background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.04) 0%,
+        rgba(0, 0, 0, 0.34) 100%
+      );
       color: #fff;
     }
 
@@ -558,7 +629,6 @@ page {
       min-width: 0;
       flex: 1;
     }
-
   }
 }
 </style>

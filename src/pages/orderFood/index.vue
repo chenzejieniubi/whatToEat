@@ -4,7 +4,9 @@
       <view class="hero-copy">
         <text class="eyebrow">Chef's selection</text>
         <text class="hero-title">今日点餐</text>
-        <text class="hero-subtitle">按口味筛选，快速生成一份体面的家庭菜单。</text>
+        <text class="hero-subtitle">
+          按口味筛选，快速生成一份体面的家庭菜单。
+        </text>
       </view>
 
       <view class="hero-panel">
@@ -48,7 +50,9 @@
       <view class="action-item" @tap="showCart = true">
         <text class="action-label">菜单清单</text>
         <text class="action-note">{{ cartTotalCount }} 份已选</text>
-        <view v-if="cartTotalCount > 0" class="cart-badge">{{ cartTotalCount }}</view>
+        <view v-if="cartTotalCount > 0" class="cart-badge">
+          {{ cartTotalCount }}
+        </view>
       </view>
       <view class="action-item" @tap="handleKidsMenu">
         <text class="action-label">儿童餐</text>
@@ -94,16 +98,26 @@
         @tap="viewDishDetail(dish)"
       >
         <view class="dish-cover-wrap">
-          <image :src="dish.image || '/static/doufu.jpeg'" class="dish-image" mode="aspectFill"></image>
-          <text v-if="dish.difficulty" class="difficulty-chip">{{ dish.difficulty }}</text>
+          <image
+            :src="dish.image || '/static/doufu.jpeg'"
+            class="dish-image"
+            mode="aspectFill"
+          ></image>
+          <text v-if="dish.difficulty" class="difficulty-chip">
+            {{ dish.difficulty }}
+          </text>
         </view>
 
         <view class="dish-info">
           <view class="dish-topline">
             <text class="dish-name">{{ dish.name }}</text>
-            <text v-if="dish.cookTime" class="cook-time">{{ dish.cookTime }}</text>
+            <text v-if="dish.cookTime" class="cook-time">
+              {{ dish.cookTime }}
+            </text>
           </view>
-          <text class="dish-desc">{{ dish.description || '暂无描述，点击查看菜品信息。' }}</text>
+          <text class="dish-desc">
+            {{ dish.description || "暂无描述，点击查看菜品信息。" }}
+          </text>
 
           <view class="dish-footer">
             <view class="dish-tags">
@@ -114,18 +128,35 @@
               >
                 {{ tag }}
               </text>
-              <text v-if="dish.category" class="dish-tag dish-tag-soft">{{ dish.category }}</text>
-              <text v-if="dish.sourceLabel" class="dish-tag dish-tag-source">{{ dish.sourceLabel }}</text>
+              <text v-if="dish.category" class="dish-tag dish-tag-soft">
+                {{ dish.category }}
+              </text>
+              <text v-if="dish.sourceLabel" class="dish-tag dish-tag-source">
+                {{ dish.sourceLabel }}
+              </text>
             </view>
 
             <view class="dish-actions">
-              <view v-if="!getCartItem(dish._id)" class="btn-add" @tap.stop="addToCart(dish)">
+              <view
+                v-if="!getCartItem(dish._id)"
+                class="btn-add"
+                @tap.stop="addToCart(dish)"
+              >
                 <text>+</text>
               </view>
               <view v-else class="quantity-control">
-                <view class="qty-btn" @tap.stop="decreaseQuantity(dish._id)"><text>-</text></view>
-                <text class="quantity-text">{{ getCartItem(dish._id)?.quantity }}</text>
-                <view class="qty-btn qty-btn-add" @tap.stop="increaseQuantity(dish._id)"><text>+</text></view>
+                <view class="qty-btn" @tap.stop="decreaseQuantity(dish._id)">
+                  <text>-</text>
+                </view>
+                <text class="quantity-text">
+                  {{ getCartItem(dish._id)?.quantity }}
+                </text>
+                <view
+                  class="qty-btn qty-btn-add"
+                  @tap.stop="increaseQuantity(dish._id)"
+                >
+                  <text>+</text>
+                </view>
               </view>
             </view>
           </view>
@@ -151,15 +182,28 @@
 
       <scroll-view class="cart-list" scroll-y show-scrollbar="false">
         <view v-for="item in cartItems" :key="item.dish._id" class="cart-item">
-          <image :src="item.dish.image || '/static/doufu.jpeg'" class="cart-item-image" mode="aspectFill"></image>
+          <image
+            :src="item.dish.image || '/static/doufu.jpeg'"
+            class="cart-item-image"
+            mode="aspectFill"
+          ></image>
           <view class="cart-item-info">
             <text class="cart-item-name">{{ item.dish.name }}</text>
-            <text class="cart-item-meta">{{ item.dish.category || '精选菜品' }}</text>
+            <text class="cart-item-meta">
+              {{ item.dish.category || "精选菜品" }}
+            </text>
           </view>
           <view class="cart-item-actions">
-            <view class="qty-btn" @tap="decreaseQuantity(item.dish._id)"><text>-</text></view>
+            <view class="qty-btn" @tap="decreaseQuantity(item.dish._id)">
+              <text>-</text>
+            </view>
             <text class="cart-quantity">{{ item.quantity }}</text>
-            <view class="qty-btn qty-btn-add" @tap="increaseQuantity(item.dish._id)"><text>+</text></view>
+            <view
+              class="qty-btn qty-btn-add"
+              @tap="increaseQuantity(item.dish._id)"
+            >
+              <text>+</text>
+            </view>
           </view>
         </view>
         <view v-if="cartItems.length === 0" class="cart-empty">
@@ -172,13 +216,21 @@
           <text class="total-label">合计</text>
           <text class="total-price">{{ cartTotalCount }} 份</text>
         </view>
-        <button class="checkout-btn" :disabled="cartItems.length === 0" @tap="handleCheckout">
+        <button
+          class="checkout-btn"
+          :disabled="cartItems.length === 0"
+          @tap="handleCheckout"
+        >
           生成菜单
         </button>
       </view>
     </view>
 
-    <view v-if="showMenuPreview" class="menu-preview-mask" @tap="showMenuPreview = false"></view>
+    <view
+      v-if="showMenuPreview"
+      class="menu-preview-mask"
+      @tap="showMenuPreview = false"
+    ></view>
     <view v-if="showMenuPreview" class="menu-preview">
       <view class="menu-preview-card">
         <view class="menu-preview-header">
@@ -198,10 +250,14 @@
             :key="item.dish._id"
             class="menu-preview-item"
           >
-            <text class="menu-index">{{ String(index + 1).padStart(2, '0') }}</text>
+            <text class="menu-index">
+              {{ String(index + 1).padStart(2, "0") }}
+            </text>
             <view class="menu-item-main">
               <text class="menu-item-name">{{ item.dish.name }}</text>
-              <text class="menu-item-meta">{{ item.dish.category || '精选菜品' }}</text>
+              <text class="menu-item-meta">
+                {{ item.dish.category || "精选菜品" }}
+              </text>
             </view>
             <text class="menu-item-qty">x{{ item.quantity }}</text>
           </view>
@@ -213,8 +269,15 @@
         </view>
 
         <view class="menu-preview-actions">
-          <button class="menu-btn menu-btn-ghost" @tap="showMenuPreview = false">返回修改</button>
-          <button class="menu-btn menu-btn-primary" @tap="confirmMenu">确认菜单</button>
+          <button
+            class="menu-btn menu-btn-ghost"
+            @tap="showMenuPreview = false"
+          >
+            返回修改
+          </button>
+          <button class="menu-btn menu-btn-primary" @tap="confirmMenu">
+            确认菜单
+          </button>
         </view>
       </view>
     </view>
@@ -231,217 +294,239 @@
       </view>
       <button class="checkout-btn-mini" @tap="handleCheckout">生成菜单</button>
     </view>
+    <RecipeTabBar current="order" />
   </view>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue'
-import { getRecipes } from '@/utils/cloud'
+import RecipeTabBar from "@/components/RecipeTabBar.vue";
+import { ref, computed, onMounted, watch } from "vue";
+import { getRecipes } from "@/utils/cloud";
 
 interface Dish {
-  _id: string
-  name: string
-  image?: string
-  description?: string
-  category?: string
-  tags?: string[]
-  difficulty?: string
-  cookTime?: string
-  servings?: number
-  ingredients?: string[]
-  steps?: string[]
-  sourceType?: 'recommended' | 'mine'
-  sourceLabel?: string
-  sourceRecipeId?: string
+  _id: string;
+  name: string;
+  image?: string;
+  description?: string;
+  category?: string;
+  tags?: string[];
+  difficulty?: string;
+  cookTime?: string;
+  servings?: number;
+  ingredients?: string[];
+  steps?: string[];
+  sourceType?: "recommended" | "mine";
+  sourceLabel?: string;
+  sourceRecipeId?: string;
 }
 
 interface CartItem {
-  dish: Dish
-  quantity: number
+  dish: Dish;
+  quantity: number;
 }
 
-const searchKeyword = ref('')
-const currentCategory = ref('all')
-const showCart = ref(false)
-const showMenuPreview = ref(false)
-const isLoading = ref(false)
-const categories = ref<string[]>([])
-const dishes = ref<Dish[]>([])
-const cart = ref<CartItem[]>([])
+const searchKeyword = ref("");
+const currentCategory = ref("all");
+const showCart = ref(false);
+const showMenuPreview = ref(false);
+const isLoading = ref(false);
+const categories = ref<string[]>([]);
+const dishes = ref<Dish[]>([]);
+const cart = ref<CartItem[]>([]);
 
 const selectedCategoryLabel = computed(() => {
-  return currentCategory.value === 'all' ? '全部菜品' : currentCategory.value
-})
+  return currentCategory.value === "all" ? "全部菜品" : currentCategory.value;
+});
 
 const filteredDishes = computed(() => {
-  let result = dishes.value
+  let result = dishes.value;
 
-  if (currentCategory.value !== 'all') {
-    result = result.filter(dish => dish.category === currentCategory.value)
+  if (currentCategory.value !== "all") {
+    result = result.filter((dish) => dish.category === currentCategory.value);
   }
 
   if (searchKeyword.value.trim()) {
-    const keyword = searchKeyword.value.trim().toLowerCase()
-    result = result.filter(dish =>
-      dish.name.toLowerCase().includes(keyword) ||
-      (dish.description && dish.description.toLowerCase().includes(keyword)) ||
-      (dish.tags && dish.tags.some(tag => tag.toLowerCase().includes(keyword))) ||
-      (dish.ingredients && dish.ingredients.some(item => item.toLowerCase().includes(keyword)))
-    )
+    const keyword = searchKeyword.value.trim().toLowerCase();
+    result = result.filter(
+      (dish) =>
+        dish.name.toLowerCase().includes(keyword) ||
+        (dish.description &&
+          dish.description.toLowerCase().includes(keyword)) ||
+        (dish.tags &&
+          dish.tags.some((tag) => tag.toLowerCase().includes(keyword))) ||
+        (dish.ingredients &&
+          dish.ingredients.some((item) =>
+            item.toLowerCase().includes(keyword),
+          )),
+    );
   }
 
-  return result
-})
+  return result;
+});
 
 const cartItems = computed(() => {
-  return cart.value.map(item => ({ dish: item.dish, quantity: item.quantity }))
-})
+  return cart.value.map((item) => ({
+    dish: item.dish,
+    quantity: item.quantity,
+  }));
+});
 
 const cartTotalCount = computed(() => {
-  return cart.value.reduce((total, item) => total + item.quantity, 0)
-})
+  return cart.value.reduce((total, item) => total + item.quantity, 0);
+});
 
 const cartSummaryText = computed(() => {
-  if (cart.value.length === 0) return '暂无菜品'
-  return `${cart.value.length} 道菜 · ${cartTotalCount.value} 份`
-})
+  if (cart.value.length === 0) return "暂无菜品";
+  return `${cart.value.length} 道菜 · ${cartTotalCount.value} 份`;
+});
 
 const switchCategory = (categoryId: string) => {
-  currentCategory.value = categoryId
-}
+  currentCategory.value = categoryId;
+};
 
-const handleSearch = () => {}
+const handleSearch = () => {};
 
 const handleClear = () => {
-  searchKeyword.value = ''
-}
+  searchKeyword.value = "";
+};
 
 const getCartItem = (dishId: string) => {
-  return cart.value.find(item => item.dish._id === dishId)
-}
+  return cart.value.find((item) => item.dish._id === dishId);
+};
 
 const addToCart = (dish: Dish) => {
-  const existing = getCartItem(dish._id)
+  const existing = getCartItem(dish._id);
   if (existing) {
-    existing.quantity++
+    existing.quantity++;
   } else {
-    cart.value.push({ dish, quantity: 1 })
+    cart.value.push({ dish, quantity: 1 });
   }
-  uni.showToast({ title: '已加入菜单', icon: 'success', duration: 1200 })
-}
+  uni.showToast({ title: "已加入菜单", icon: "success", duration: 1200 });
+};
 
 const increaseQuantity = (dishId: string) => {
-  const item = getCartItem(dishId)
-  if (item) item.quantity++
-}
+  const item = getCartItem(dishId);
+  if (item) item.quantity++;
+};
 
 const decreaseQuantity = (dishId: string) => {
-  const item = getCartItem(dishId)
-  if (!item) return
+  const item = getCartItem(dishId);
+  if (!item) return;
 
   if (item.quantity > 1) {
-    item.quantity--
-    return
+    item.quantity--;
+    return;
   }
 
-  const idx = cart.value.findIndex(i => i.dish._id === dishId)
-  if (idx > -1) cart.value.splice(idx, 1)
-}
+  const idx = cart.value.findIndex((i) => i.dish._id === dishId);
+  if (idx > -1) cart.value.splice(idx, 1);
+};
 
 const clearCart = () => {
-  if (cart.value.length === 0) return
+  if (cart.value.length === 0) return;
 
   uni.showModal({
-    title: '清空菜单',
-    content: '确定要清空当前菜单清单吗？',
-    confirmColor: '#1f1a14',
+    title: "清空菜单",
+    content: "确定要清空当前菜单清单吗？",
+    confirmColor: "#1f1a14",
     success: (res) => {
       if (res.confirm) {
-        cart.value = []
-        uni.showToast({ title: '已清空', icon: 'success' })
+        cart.value = [];
+        uni.showToast({ title: "已清空", icon: "success" });
       }
-    }
-  })
-}
+    },
+  });
+};
 
 const viewDishDetail = (dish: Dish) => {
-  const tags = (dish.tags || []).join('、')
-  const ingredients = (dish.ingredients || []).slice(0, 8).join('、')
+  const tags = (dish.tags || []).join("、");
+  const ingredients = (dish.ingredients || []).slice(0, 8).join("、");
   const extra = [
-    dish.cookTime ? `烹饪时间：${dish.cookTime}` : '',
-    dish.difficulty ? `难度：${dish.difficulty}` : '',
-    dish.servings ? `份量：${dish.servings} 人份` : '',
-    dish.category ? `分类：${dish.category}` : '',
-    tags ? `标签：${tags}` : '',
-    ingredients ? `食材：${ingredients}` : '',
-  ].filter(Boolean).join('\n')
+    dish.cookTime ? `烹饪时间：${dish.cookTime}` : "",
+    dish.difficulty ? `难度：${dish.difficulty}` : "",
+    dish.servings ? `份量：${dish.servings} 人份` : "",
+    dish.category ? `分类：${dish.category}` : "",
+    tags ? `标签：${tags}` : "",
+    ingredients ? `食材：${ingredients}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
 
   uni.showModal({
     title: dish.name,
-    content: `${dish.description || '暂无描述'}${extra ? `\n\n${extra}` : ''}`,
+    content: `${dish.description || "暂无描述"}${extra ? `\n\n${extra}` : ""}`,
     showCancel: false,
-    confirmText: '知道了',
-    confirmColor: '#1f1a14'
-  })
-}
+    confirmText: "知道了",
+    confirmColor: "#1f1a14",
+  });
+};
 
 const handleCheckout = () => {
   if (cart.value.length === 0) {
-    uni.showToast({ title: '菜单清单还是空的', icon: 'none' })
-    return
+    uni.showToast({ title: "菜单清单还是空的", icon: "none" });
+    return;
   }
 
-  showCart.value = false
-  showMenuPreview.value = true
-}
+  showCart.value = false;
+  showMenuPreview.value = true;
+};
 
 const confirmMenu = () => {
-  uni.showToast({ title: '菜单已确认', icon: 'success' })
-  cart.value = []
-  showCart.value = false
-  showMenuPreview.value = false
-}
+  uni.showToast({ title: "菜单已确认", icon: "success" });
+  cart.value = [];
+  showCart.value = false;
+  showMenuPreview.value = false;
+};
 
 const handleRandomPick = () => {
   if (filteredDishes.value.length === 0) {
-    uni.showToast({ title: '暂无可推荐菜品', icon: 'none' })
-    return
+    uni.showToast({ title: "暂无可推荐菜品", icon: "none" });
+    return;
   }
-  const idx = Math.floor(Math.random() * filteredDishes.value.length)
-  viewDishDetail(filteredDishes.value[idx])
-}
+  const idx = Math.floor(Math.random() * filteredDishes.value.length);
+  viewDishDetail(filteredDishes.value[idx]);
+};
 
 const handleIngredient = () => {
-  uni.showToast({ title: '食材灵感功能开发中', icon: 'none' })
-}
+  uni.showToast({ title: "食材灵感功能开发中", icon: "none" });
+};
 
 const handleKidsMenu = () => {
-  uni.showToast({ title: '儿童餐功能开发中', icon: 'none' })
-}
+  uni.showToast({ title: "儿童餐功能开发中", icon: "none" });
+};
 
 const extractRecipeArray = (payload: unknown): any[] => {
-  if (Array.isArray(payload)) return payload
-  if (payload && typeof payload === 'object') {
-    const data = payload as { data?: any[]; recipes?: any[] }
-    return data.data || data.recipes || []
+  if (Array.isArray(payload)) return payload;
+  if (payload && typeof payload === "object") {
+    const data = payload as { data?: any[]; recipes?: any[] };
+    return data.data || data.recipes || [];
   }
-  return []
-}
+  return [];
+};
 
 const getDishDedupKey = (item: any) => {
-  return String(item.sourceRecipeId || item._id || item.id || item.title || item.name || '')
-}
+  return String(
+    item.sourceRecipeId || item._id || item.id || item.title || item.name || "",
+  );
+};
 
-const normalizeDish = (item: any, index: number, sourceType: 'recommended' | 'mine'): Dish => {
-  const name = String(item.name || item.title || `未命名菜品 ${index + 1}`).trim()
-  const tags = Array.isArray(item.tags) ? item.tags : []
+const normalizeDish = (
+  item: any,
+  index: number,
+  sourceType: "recommended" | "mine",
+): Dish => {
+  const name = String(
+    item.name || item.title || `未命名菜品 ${index + 1}`,
+  ).trim();
+  const tags = Array.isArray(item.tags) ? item.tags : [];
 
   return {
     _id: String(item._id || item.id || `${name}-${index}`),
     name,
     image: item.image || item.cover || item.imageUrl,
-    description: item.description || item.desc || '',
-    category: typeof item.category === 'string' ? item.category : item.category?.name,
+    description: item.description || item.desc || "",
+    category:
+      typeof item.category === "string" ? item.category : item.category?.name,
     tags,
     difficulty: item.difficulty,
     cookTime: item.cookTime || item.time,
@@ -449,72 +534,83 @@ const normalizeDish = (item: any, index: number, sourceType: 'recommended' | 'mi
     ingredients: Array.isArray(item.ingredients) ? item.ingredients : [],
     steps: Array.isArray(item.steps) ? item.steps : [],
     sourceType,
-    sourceLabel: sourceType === 'mine' ? '我的食谱' : '推荐食谱',
+    sourceLabel: sourceType === "mine" ? "我的食谱" : "推荐食谱",
     sourceRecipeId: item.sourceRecipeId,
-  }
-}
+  };
+};
 
 const loadData = async () => {
-  isLoading.value = true
+  isLoading.value = true;
   try {
     const [recommendedResult, mineResult] = await Promise.allSettled([
       getRecipes(),
-      getRecipes({ source: 'mine' }),
-    ])
+      getRecipes({ source: "mine" }),
+    ]);
 
-    const recommendedRecipes = recommendedResult.status === 'fulfilled' && recommendedResult.value.code === 0
-      ? extractRecipeArray(recommendedResult.value.data)
-      : []
-    const mineRecipes = mineResult.status === 'fulfilled' && mineResult.value.code === 0
-      ? extractRecipeArray(mineResult.value.data)
-      : []
+    const recommendedRecipes =
+      recommendedResult.status === "fulfilled" &&
+      recommendedResult.value.code === 0
+        ? extractRecipeArray(recommendedResult.value.data)
+        : [];
+    const mineRecipes =
+      mineResult.status === "fulfilled" && mineResult.value.code === 0
+        ? extractRecipeArray(mineResult.value.data)
+        : [];
 
-    const dishMap = new Map<string, Dish>()
+    const dishMap = new Map<string, Dish>();
     recommendedRecipes.forEach((item, index) => {
-      const dish = normalizeDish(item, index, 'recommended')
-      dishMap.set(getDishDedupKey(item) || dish._id, dish)
-    })
+      const dish = normalizeDish(item, index, "recommended");
+      dishMap.set(getDishDedupKey(item) || dish._id, dish);
+    });
     mineRecipes.forEach((item, index) => {
-      const dish = normalizeDish(item, index, 'mine')
-      dishMap.set(getDishDedupKey(item) || dish._id, dish)
-    })
+      const dish = normalizeDish(item, index, "mine");
+      dishMap.set(getDishDedupKey(item) || dish._id, dish);
+    });
 
-    dishes.value = Array.from(dishMap.values())
+    dishes.value = Array.from(dishMap.values());
 
-    const catSet = new Set<string>()
-    dishes.value.forEach(d => {
-      if (d.category) catSet.add(d.category)
-    })
-    categories.value = Array.from(catSet)
+    const catSet = new Set<string>();
+    dishes.value.forEach((d) => {
+      if (d.category) catSet.add(d.category);
+    });
+    categories.value = Array.from(catSet);
 
-    if (dishes.value.length === 0 && recommendedResult.status === 'rejected' && mineResult.status === 'rejected') {
-      uni.showToast({ title: '鍔犺浇鑿滃搧澶辫触', icon: 'none' })
+    if (
+      dishes.value.length === 0 &&
+      recommendedResult.status === "rejected" &&
+      mineResult.status === "rejected"
+    ) {
+      uni.showToast({ title: "鍔犺浇鑿滃搧澶辫触", icon: "none" });
     }
   } catch (e) {
-    console.error('加载菜品失败', e)
-    uni.showToast({ title: '加载菜品失败', icon: 'none' })
+    console.error("加载菜品失败", e);
+    uni.showToast({ title: "加载菜品失败", icon: "none" });
   } finally {
-    isLoading.value = false
+    isLoading.value = false;
   }
-}
+};
 
 onMounted(async () => {
   try {
-    const savedCart = uni.getStorageSync('cart')
-    if (Array.isArray(savedCart)) cart.value = savedCart
+    const savedCart = uni.getStorageSync("cart");
+    if (Array.isArray(savedCart)) cart.value = savedCart;
   } catch (e) {
-    console.error('读取菜单清单失败', e)
+    console.error("读取菜单清单失败", e);
   }
-  await loadData()
-})
+  await loadData();
+});
 
-watch(cart, (newCart) => {
-  try {
-    uni.setStorageSync('cart', newCart)
-  } catch (e) {
-    console.error('保存菜单清单失败', e)
-  }
-}, { deep: true })
+watch(
+  cart,
+  (newCart) => {
+    try {
+      uni.setStorageSync("cart", newCart);
+    } catch (e) {
+      console.error("保存菜单清单失败", e);
+    }
+  },
+  { deep: true },
+);
 </script>
 
 <style lang="scss">
@@ -528,9 +624,14 @@ page {
 .order-page {
   min-height: 100vh;
   box-sizing: border-box;
-  padding: 32rpx 24rpx 150rpx;
+  padding: 32rpx 24rpx calc(250rpx + env(safe-area-inset-bottom));
   background:
-    linear-gradient(180deg, rgba(31, 26, 20, 0.9) 0rpx, rgba(31, 26, 20, 0.9) 330rpx, rgba(244, 240, 233, 0) 331rpx),
+    linear-gradient(
+      180deg,
+      rgba(31, 26, 20, 0.9) 0rpx,
+      rgba(31, 26, 20, 0.9) 330rpx,
+      rgba(244, 240, 233, 0) 331rpx
+    ),
     #f4f0e9;
   color: #1f1a14;
 }
@@ -1190,7 +1291,11 @@ page {
   border: 1rpx solid rgba(246, 217, 158, 0.36);
   border-radius: 34rpx;
   background:
-    linear-gradient(180deg, rgba(255, 250, 242, 0.98), rgba(248, 240, 226, 0.98)),
+    linear-gradient(
+      180deg,
+      rgba(255, 250, 242, 0.98),
+      rgba(248, 240, 226, 0.98)
+    ),
     #fffaf2;
   box-shadow: 0 36rpx 90rpx rgba(0, 0, 0, 0.34);
 }
@@ -1343,7 +1448,7 @@ page {
   position: fixed;
   z-index: 997;
   right: 24rpx;
-  bottom: 28rpx;
+  bottom: calc(128rpx + env(safe-area-inset-bottom));
   left: 24rpx;
   display: flex;
   align-items: center;

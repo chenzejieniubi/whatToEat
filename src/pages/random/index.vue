@@ -103,23 +103,26 @@
               :class="{ 'is-added': customDishSet.has(recipe.title) }"
               @tap="addRecipeToCustom(recipe)"
             >
-              <text>{{ customDishSet.has(recipe.title) ? "已加入" : "加入" }}</text>
+              <text>
+                {{ customDishSet.has(recipe.title) ? "已加入" : "加入" }}
+              </text>
             </view>
           </view>
-          <view class="recipe-option-empty" v-if="filteredRecipeOptions.length === 0">
+          <view
+            class="recipe-option-empty"
+            v-if="filteredRecipeOptions.length === 0"
+          >
             <text>{{ loading ? "食谱加载中..." : "没有匹配的食谱" }}</text>
           </view>
         </scroll-view>
       </view>
 
       <view class="custom-list" v-if="customDishes.length">
-        <view
-          v-for="dish in customDishes"
-          :key="dish"
-          class="custom-chip"
-        >
+        <view v-for="dish in customDishes" :key="dish" class="custom-chip">
           <text class="custom-chip-name">{{ dish }}</text>
-          <text class="custom-chip-remove" @tap="removeCustomDish(dish)">×</text>
+          <text class="custom-chip-remove" @tap="removeCustomDish(dish)">
+            ×
+          </text>
         </view>
       </view>
       <view class="custom-empty" v-else>
@@ -143,7 +146,11 @@
       <view class="btn-clear" @tap="clearRandom">
         <text>清除选择</text>
       </view>
-      <view class="btn-random" :class="{ 'is-loading': loading }" @tap="startRandom">
+      <view
+        class="btn-random"
+        :class="{ 'is-loading': loading }"
+        @tap="startRandom"
+      >
         <text>{{ loading ? "加载中..." : "🎲 开始随机" }}</text>
       </view>
     </view>
@@ -176,10 +183,16 @@
             <text class="result-source">{{ selectedRecipe.sourceLabel }}</text>
           </view>
           <text class="result-category">{{ selectedRecipe.category }}</text>
-          <text class="result-desc">{{ selectedRecipe.desc || "这道菜还没有简介，点进去看看做法吧。" }}</text>
+          <text class="result-desc">
+            {{ selectedRecipe.desc || "这道菜还没有简介，点进去看看做法吧。" }}
+          </text>
           <view class="result-meta">
-            <text v-if="selectedRecipe.cookTime">时间：{{ selectedRecipe.cookTime }}</text>
-            <text v-if="selectedRecipe.difficulty">难度：{{ selectedRecipe.difficulty }}</text>
+            <text v-if="selectedRecipe.cookTime">
+              时间：{{ selectedRecipe.cookTime }}
+            </text>
+            <text v-if="selectedRecipe.difficulty">
+              难度：{{ selectedRecipe.difficulty }}
+            </text>
           </view>
         </view>
       </view>
@@ -191,10 +204,12 @@
         <text>查看食谱详情</text>
       </view>
     </view>
+    <RecipeTabBar current="random" />
   </view>
 </template>
 
 <script setup lang="ts">
+import RecipeTabBar from "@/components/RecipeTabBar.vue";
 import { computed, nextTick, ref } from "vue";
 import { onShow } from "@dcloudio/uni-app";
 import { getRecipes } from "@/utils/cloud";
@@ -303,7 +318,11 @@ const normalizeCategory = (category: unknown) => {
 
 const resolveImage = (imagePath?: string) => {
   if (!imagePath) return "/static/recipes/hero-bowl.svg";
-  if (imagePath.startsWith("cloud://") || imagePath.startsWith("http://") || imagePath.startsWith("https://")) {
+  if (
+    imagePath.startsWith("cloud://") ||
+    imagePath.startsWith("http://") ||
+    imagePath.startsWith("https://")
+  ) {
     return imagePath;
   }
   if (imagePath.startsWith("/")) return imagePath;
@@ -333,11 +352,19 @@ const parseArray = (value: unknown): unknown[] => {
 const stringifyIngredient = (item: unknown) => {
   if (typeof item === "string") return item;
   if (item && typeof item === "object") {
-    const data = item as { name?: unknown; title?: unknown; amount?: unknown; value?: unknown; weight?: unknown };
+    const data = item as {
+      name?: unknown;
+      title?: unknown;
+      amount?: unknown;
+      value?: unknown;
+      weight?: unknown;
+    };
     return [
       normalizeText(data.name ?? data.title),
       normalizeText(data.amount ?? data.value ?? data.weight),
-    ].filter(Boolean).join(" ");
+    ]
+      .filter(Boolean)
+      .join(" ");
   }
   return normalizeText(item);
 };
@@ -354,7 +381,9 @@ const uniqueTexts = (items: string[]) => {
 
 const extractTags = (item: RecipeApiItem, category: string) => {
   const explicitTags = parseArray(item.tags).map((tag) => normalizeText(tag));
-  const ingredientsText = parseArray(item.ingredients).map(stringifyIngredient).join(" ");
+  const ingredientsText = parseArray(item.ingredients)
+    .map(stringifyIngredient)
+    .join(" ");
   const searchableText = [
     category,
     normalizeText(item.title ?? item.name),
@@ -367,10 +396,17 @@ const extractTags = (item: RecipeApiItem, category: string) => {
     .map((tag) => tag.value)
     .filter((tag) => searchableText.includes(tag));
 
-  return uniqueTexts([category, ...explicitTags, ...matchedBaseTags].filter((tag) => tag && tag !== "推荐"));
+  return uniqueTexts(
+    [category, ...explicitTags, ...matchedBaseTags].filter(
+      (tag) => tag && tag !== "推荐",
+    ),
+  );
 };
 
-const normalizeRecipe = (item: RecipeApiItem, sourceType: "recommended" | "mine"): RandomRecipe | null => {
+const normalizeRecipe = (
+  item: RecipeApiItem,
+  sourceType: "recommended" | "mine",
+): RandomRecipe | null => {
   const id = normalizeText(item._id || item.id);
   const title = normalizeText(item.title) || normalizeText(item.name);
   if (!id || !title) return null;
@@ -397,7 +433,10 @@ const normalizeRecipe = (item: RecipeApiItem, sourceType: "recommended" | "mine"
 const extractRecipeArray = (payload: unknown): RecipeApiItem[] => {
   if (Array.isArray(payload)) return payload as RecipeApiItem[];
   if (payload && typeof payload === "object") {
-    const data = payload as { data?: RecipeApiItem[]; recipes?: RecipeApiItem[] };
+    const data = payload as {
+      data?: RecipeApiItem[];
+      recipes?: RecipeApiItem[];
+    };
     return data.data || data.recipes || [];
   }
   return [];
@@ -405,7 +444,9 @@ const extractRecipeArray = (payload: unknown): RecipeApiItem[] => {
 
 const availableTags = computed(() => {
   const tagSet = new Set<string>();
-  allRecipes.value.forEach((recipe) => recipe.tags.forEach((tag) => tagSet.add(tag)));
+  allRecipes.value.forEach((recipe) =>
+    recipe.tags.forEach((tag) => tagSet.add(tag)),
+  );
   return Array.from(tagSet);
 });
 
@@ -421,19 +462,23 @@ const visibleTags = computed(() => {
 });
 
 const poolMainCount = computed(() =>
-  randomMode.value === "custom" ? customDishes.value.length : allRecipes.value.length
+  randomMode.value === "custom"
+    ? customDishes.value.length
+    : allRecipes.value.length,
 );
 
 const poolMainLabel = computed(() =>
-  randomMode.value === "custom" ? "道自定义菜品" : "道可随机食谱"
+  randomMode.value === "custom" ? "道自定义菜品" : "道可随机食谱",
 );
 
 const poolSubCount = computed(() =>
-  randomMode.value === "custom" ? allRecipes.value.length : availableTags.value.length
+  randomMode.value === "custom"
+    ? allRecipes.value.length
+    : availableTags.value.length,
 );
 
 const poolSubLabel = computed(() =>
-  randomMode.value === "custom" ? "道食谱备用" : "个可用标签"
+  randomMode.value === "custom" ? "道食谱备用" : "个可用标签",
 );
 
 const customDishSet = computed(() => new Set(customDishes.value));
@@ -445,18 +490,18 @@ const filteredRecipeOptions = computed(() => {
   if (!keyword) return recipes;
 
   return recipes.filter((recipe) =>
-    [
-      recipe.title,
-      recipe.category,
-      recipe.sourceLabel,
-      recipe.tags.join(" "),
-    ].join(" ").toLowerCase().includes(keyword)
+    [recipe.title, recipe.category, recipe.sourceLabel, recipe.tags.join(" ")]
+      .join(" ")
+      .toLowerCase()
+      .includes(keyword),
   );
 });
 
 const loadCustomDishes = () => {
   const stored = uni.getStorageSync(CUSTOM_DISHES_STORAGE_KEY);
-  customDishes.value = uniqueTexts(Array.isArray(stored) ? stored.map((item) => normalizeText(item)) : []);
+  customDishes.value = uniqueTexts(
+    Array.isArray(stored) ? stored.map((item) => normalizeText(item)) : [],
+  );
 };
 
 const saveCustomDishes = () => {
@@ -471,12 +516,18 @@ const loadRecipes = async () => {
       getRecipes({ source: "mine" }),
     ]);
 
-    const recommendedRecipes = recommendedRes.code === 0
-      ? extractRecipeArray(recommendedRes.data).map((item) => normalizeRecipe(item, "recommended"))
-      : [];
-    const mineRecipes = mineRes.code === 0
-      ? extractRecipeArray(mineRes.data).map((item) => normalizeRecipe(item, "mine"))
-      : [];
+    const recommendedRecipes =
+      recommendedRes.code === 0
+        ? extractRecipeArray(recommendedRes.data).map((item) =>
+            normalizeRecipe(item, "recommended"),
+          )
+        : [];
+    const mineRecipes =
+      mineRes.code === 0
+        ? extractRecipeArray(mineRes.data).map((item) =>
+            normalizeRecipe(item, "mine"),
+          )
+        : [];
 
     const recipeMap = new Map<string, RandomRecipe>();
     [...recommendedRecipes, ...mineRecipes].forEach((recipe) => {
@@ -581,7 +632,8 @@ const fillDiceList = (recipes: RandomRecipe[]) => {
 };
 
 const getTagCandidates = () => {
-  const tagPool = selectedTags.value.length > 0 ? selectedTags.value : availableTags.value;
+  const tagPool =
+    selectedTags.value.length > 0 ? selectedTags.value : availableTags.value;
   if (tagPool.length === 0) return [];
 
   const randomTag = tagPool[Math.floor(Math.random() * tagPool.length)];
@@ -650,7 +702,9 @@ const onRollStart = () => {
 const onRollEnd = (result: { num: number; selectedFood: string }) => {
   isRolling.value = false;
   selectedRecipe.value =
-    currentCandidates.value.find((recipe) => recipe.title === result.selectedFood) ||
+    currentCandidates.value.find(
+      (recipe) => recipe.title === result.selectedFood,
+    ) ||
     currentCandidates.value[result.num - 1] ||
     null;
 };
@@ -689,7 +743,7 @@ onShow(() => {
 .random-page {
   min-height: 100vh;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  padding-bottom: 40rpx;
+  padding-bottom: calc(140rpx + env(safe-area-inset-bottom));
 }
 
 .header {
